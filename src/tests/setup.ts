@@ -11,20 +11,11 @@
 import '@testing-library/jest-dom';
 import { vi } from 'vitest';
 
-// Ensure a DOM is available when running under Node (vitest environment fallback)
-if (typeof document === 'undefined' || typeof window === 'undefined') {
-  import('jsdom').then(({ JSDOM }) => {
-    const dom = new JSDOM('<!doctype html><html><body></body></html>');
-    (global as unknown).window = dom.window;
-    (global as unknown).document = dom.window.document;
-    (global as unknown).navigator = dom.window.navigator;
-  });
-}
+// Vitest fournit un DOM uniquement pour les tests en environnement jsdom.
+// Les tests serveur tournent en environnement node : ne pas forcer jsdom ici.
 
 // Make `jest` helpers available when running under Vitest
-if (!(global as unknown).jest && (global as unknown).vi) {
-  (global as unknown).jest = (global as unknown).vi;
-}
+(globalThis as unknown as { jest: typeof vi }).jest = vi;
 
 // ========== POLYFILLS ==========
 
@@ -64,19 +55,21 @@ if (typeof window !== 'undefined' && window.Element) {
 }
 
 // Polyfill pour matchMedia
-Object.defineProperty(window, 'matchMedia', {
-  writable: true,
-  value: (query: string) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addListener: () => {},
-    removeListener: () => {},
-    addEventListener: () => {},
-    removeEventListener: () => {},
-    dispatchEvent: () => {}
-  })
-});
+if (typeof window !== 'undefined') {
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: (query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => {}
+    })
+  });
+}
 
 // Polyfill pour IntersectionObserver
 global.IntersectionObserver = (global as unknown).vi ? (global as unknown).vi.fn().mockImplementation(() => ({
@@ -233,7 +226,7 @@ vi.mock('@radix-ui/react-select', async () => {
 });
 
 // Ensure DOMParser exists in JSDOM
-if (!(window as unknown).DOMParser) {
+if (typeof window !== 'undefined' && !(window as unknown).DOMParser) {
   class DOMParserPolyfill {
     async parseFromString(str: string) {
       const { JSDOM } = await import('jsdom');
@@ -263,7 +256,9 @@ const localStorageMock = {
   length: 0,
   key: jest.fn()
 };
-global.localStorage = localStorageMock as unknown;
+if (typeof window !== 'undefined') {
+  global.localStorage = localStorageMock as unknown;
+}
 
 // Mock pour sessionStorage
 const sessionStorageMock = {
@@ -274,33 +269,37 @@ const sessionStorageMock = {
   length: 0,
   key: jest.fn()
 };
-global.sessionStorage = sessionStorageMock as unknown;
+if (typeof window !== 'undefined') {
+  global.sessionStorage = sessionStorageMock as unknown;
+}
 
 // Mock pour les APIs Canvas 2D
-HTMLCanvasElement.prototype.getContext = jest.fn(() => ({
-  fillRect: jest.fn(),
-  clearRect: jest.fn(),
-  getImageData: jest.fn(() => ({ data: new Array(4) })),
-  putImageData: jest.fn(),
-  createImageData: jest.fn(() => ({ data: new Array(4) })),
-  setTransform: jest.fn(),
-  drawImage: jest.fn(),
-  save: jest.fn(),
-  restore: jest.fn(),
-  beginPath: jest.fn(),
-  moveTo: jest.fn(),
-  lineTo: jest.fn(),
-  closePath: jest.fn(),
-  stroke: jest.fn(),
-  fill: jest.fn(),
-  arc: jest.fn(),
-  fillText: jest.fn(),
-  measureText: jest.fn(() => ({ width: 0 })),
-  canvas: {},
-  globalAlpha: 1,
-  globalCompositeOperation: 'source-over',
-  clip: jest.fn()
-})) as unknown;
+if (typeof HTMLCanvasElement !== 'undefined') {
+  HTMLCanvasElement.prototype.getContext = jest.fn(() => ({
+    fillRect: jest.fn(),
+    clearRect: jest.fn(),
+    getImageData: jest.fn(() => ({ data: new Array(4) })),
+    putImageData: jest.fn(),
+    createImageData: jest.fn(() => ({ data: new Array(4) })),
+    setTransform: jest.fn(),
+    drawImage: jest.fn(),
+    save: jest.fn(),
+    restore: jest.fn(),
+    beginPath: jest.fn(),
+    moveTo: jest.fn(),
+    lineTo: jest.fn(),
+    closePath: jest.fn(),
+    stroke: jest.fn(),
+    fill: jest.fn(),
+    arc: jest.fn(),
+    fillText: jest.fn(),
+    measureText: jest.fn(() => ({ width: 0 })),
+    canvas: {},
+    globalAlpha: 1,
+    globalCompositeOperation: 'source-over',
+    clip: jest.fn()
+  })) as unknown;
+}
 
 // ========== EXTENSIONS JEST ==========
 

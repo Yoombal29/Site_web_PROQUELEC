@@ -2,7 +2,7 @@
  * Service d'envoi de newsletters avec templates HTML
  */
 const { Pool } = require('pg');
-const { sendEmail } = require('../email-service');
+const { sendEmail } = require('./email-service');
 
 const pool = new Pool({
   host: process.env.DB_HOST || '127.0.0.1',

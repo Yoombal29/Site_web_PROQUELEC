@@ -1,13 +1,13 @@
 /**
  * Tests pour les modules Core (errors, middleware, sse)
  */
-const { describe, it, before, mock } = require('node:test');
+// @vitest-environment node
 const assert = require('node:assert/strict');
 
 describe('Core Errors Module', () => {
   let AppError, handleAppError, ERROR_CATALOG;
 
-  before(async () => {
+  beforeAll(async () => {
     const mod = require('../core/errors');
     AppError = mod.AppError;
     handleAppError = mod.handleAppError;
@@ -67,14 +67,14 @@ describe('Core Middleware', () => {
 
       const req = { headers: {} };
       const res = {
-        status: mock.fn(() => res),
-        json: mock.fn(() => {}),
+        status: vi.fn(() => res),
+        json: vi.fn(() => {}),
       };
-      const next = mock.fn();
+      const next = vi.fn();
 
       authenticateToken(req, res, next);
 
-      assert.equal(res.status.mock.calls[0].arguments[0], 401);
+      assert.equal(res.status.mock.calls[0][0], 401);
     });
   });
 });
@@ -89,7 +89,7 @@ describe('SSE Module', () => {
     const mockRes = {
       writableEnded: false,
       destroyed: false,
-      write: mock.fn(),
+      write: vi.fn(),
     };
 
     addSseClient(mockRes);

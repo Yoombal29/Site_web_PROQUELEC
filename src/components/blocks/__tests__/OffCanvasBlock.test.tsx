@@ -4,6 +4,8 @@ import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('@craftjs/core', () => ({
   useNode: () => ({ connectors: { connect: (r: any) => r, drag: (r: any) => r } }),
+  useEditor: (selector: any) => selector({ options: { enabled: false } }),
+  Element: ({ children }: any) => <>{children}</>,
 }));
 
 import { OffCanvasPanelBlock } from '../OffCanvasBlock';
