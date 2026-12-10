@@ -89,30 +89,20 @@ export const PartnerLogos = () => {
 
   return (
     <section className="py-20 lg:py-24 px-4 relative overflow-hidden bg-white">
-      {/* Top separator */}
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent"></div>
-
-      {/* Background decorations */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-proqblue/[0.02] rounded-full blur-3xl"></div>
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-amber-500/[0.02] rounded-full blur-3xl"></div>
-      </div>
-
       <div className="max-w-7xl mx-auto relative">
-        {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-12">
-
-          <div className="inline-block">
-            <h2 className="text-3xl lg:text-4xl font-black text-slate-900 tracking-tight mb-3">
-              Ils nous <span className="text-proqblue">font confiance</span>
-            </h2>
-            <div className="h-1 w-20 bg-amber-400 mx-auto rounded-full"></div>
-          </div>
+          transition={{ duration: 0.45 }}
+          className="text-center mb-12"
+        >
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-proqblue mb-3">
+            Partenaires
+          </p>
+          <h2 className="font-display text-3xl lg:text-4xl font-bold text-slate-900 tracking-tight">
+            Ils nous font confiance
+          </h2>
         </motion.div>
 
         {/* Infinite Scroll Carousel */}

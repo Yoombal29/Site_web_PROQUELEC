@@ -1,8 +1,8 @@
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import useEmblaCarousel from "embla-carousel-react";
-import { ArrowRight, ChevronLeft, ChevronRight, Loader2, Shield, Zap, Award } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { useHomeSlides } from "@/hooks/useHomeData";
 
 /* ─────────────────────────────────────────────────────────
@@ -12,7 +12,6 @@ interface HeroBannerProps {
   slides?: any[];
   autoplayInterval?: number;
   styles?: React.CSSProperties;
-  // Builder-editable overrides (passed from GodMode)
   headline?: string;
   subheadline?: string;
   badgeText?: string;
@@ -23,21 +22,6 @@ interface HeroBannerProps {
   accentColor?: string;
   showStats?: boolean;
 }
-
-/* ─────────────────────────────────────────────────────────
-   Floating stat pill
-───────────────────────────────────────────────────────── */
-const Stat = ({ value, label, icon: Icon }: { value: string; label: string; icon: any }) => (
-  <div className="flex items-center gap-3 bg-white/[0.06] backdrop-blur-md border border-white/10 rounded-2xl px-5 py-3">
-    <div className="w-8 h-8 rounded-xl bg-amber-400/20 flex items-center justify-center flex-shrink-0">
-      <Icon className="w-4 h-4 text-amber-400" />
-    </div>
-    <div>
-      <div className="text-white font-black text-lg leading-none">{value}</div>
-      <div className="text-white/50 text-[10px] uppercase tracking-widest mt-0.5">{label}</div>
-    </div>
-  </div>
-);
 
 /* ─────────────────────────────────────────────────────────
    Animated word cycle
@@ -84,16 +68,13 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   secondaryCtaLabel,
   secondaryCtaHref,
   accentColor = "#f59e0b",
-  showStats = true,
 }) => {
   const { data: dbSlides, isLoading } = useHomeSlides();
   const slides = propSlides || dbSlides;
 
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true });
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [isReady, setIsReady] = useState(false);
 
-  // If builder overrides exist, use them for slide-0 content
   const hasBuilderOverride = !!(headline || subheadline || ctaLabel);
 
   const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);
@@ -108,7 +89,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     if (!emblaApi) return;
     onSelect();
     emblaApi.on("select", onSelect);
-    setIsReady(true);
     const interval = setInterval(() => emblaApi.scrollNext(), autoplayInterval);
     return () => {
       clearInterval(interval);
@@ -116,16 +96,11 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
     };
   }, [emblaApi, onSelect, autoplayInterval]);
 
-  /* ── Loading ── */
   if (isLoading && !propSlides) {
     return (
-      <div className="relative h-[88vh] min-h-[600px] bg-[#020b1a] flex items-center justify-center overflow-hidden">
-        {/* Background geometry */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 right-0 w-[55%] h-full bg-gradient-to-l from-[#0a1f3f]/80 to-transparent" />
-          <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#020b1a] to-transparent" />
-        </div>
-        <Loader2 className="w-8 h-8 text-amber-400 animate-spin" />
+      <div className="relative h-[min(92vh,820px)] min-h-[560px] bg-[#020b1a] flex items-center justify-center overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-[#054393]/40 via-transparent to-transparent" />
+        <Loader2 className="w-7 h-7 text-amber-400 animate-spin" />
       </div>
     );
   }
@@ -133,17 +108,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   if (!slides || slides.length === 0) return null;
 
   return (
-    <div
-      className="relative overflow-hidden bg-[#020b1a]"
-      style={styles}
-    >
-      {/* ── Carousel viewport ── */}
+    <div className="relative overflow-hidden bg-[#020b1a]" style={styles}>
       <div ref={emblaRef} className="overflow-hidden">
         <div className="flex">
           {slides.map((slide, index) => {
             const isActive = selectedIndex === index;
 
-            // Apply builder overrides to first slide
             const title     = (hasBuilderOverride && index === 0) ? headline    : slide.title;
             const subtitle  = (hasBuilderOverride && index === 0) ? subheadline : slide.subtitle;
             const badge     = (hasBuilderOverride && index === 0 && badgeText)  ? badgeText   : slide.badge;
@@ -155,9 +125,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             return (
               <div
                 key={slide.id || index}
-                className="relative flex-[0_0_100%] h-[88vh] min-h-[600px] flex items-center"
+                className="relative flex-[0_0_100%] h-[min(92vh,820px)] min-h-[560px] flex items-center"
               >
-                {/* ── Background image with subtle zoom ── */}
                 <div className="absolute inset-0 overflow-hidden">
                   {slide.background_url && (
                     <div
@@ -165,61 +134,43 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                       style={{
                         backgroundImage: `url(${slide.background_url})`,
                         transitionDuration: '10000ms',
-                        transform: isActive ? "scale(1.04)" : "scale(1.12)",
+                        transform: isActive ? "scale(1.03)" : "scale(1.08)",
                       }}
                     />
                   )}
 
-                  {/* ── Overlays ── */}
-                  {/* Dark base */}
-                  <div className="absolute inset-0 bg-[#020b1a]/80" />
-                  {/* Left-side gradient for content legibility */}
-                  <div className="absolute inset-0 bg-gradient-to-r from-[#020b1a] via-[#020b1a]/70 to-transparent" />
-                  {/* Bottom fade to white for smooth section transition */}
-                  <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-white to-transparent pointer-events-none z-10" />
-
-                  {/* ── Geometric accent (right side) ── */}
+                  <div className="absolute inset-0 bg-[#020b1a]/75" />
+                  <div className="absolute inset-0 bg-gradient-to-r from-[#020b1a] via-[#020b1a]/80 to-[#020b1a]/35" />
+                  <div className="absolute bottom-0 left-0 right-0 h-36 bg-gradient-to-t from-[#054393] to-transparent pointer-events-none z-10" />
                   <div
-                    className="absolute right-0 top-0 bottom-0 w-[45%] pointer-events-none"
-                    style={{ background: `linear-gradient(135deg, transparent 0%, ${accentColor}08 100%)` }}
+                    className="absolute right-0 top-0 bottom-0 w-[40%] pointer-events-none"
+                    style={{ background: `linear-gradient(135deg, transparent 0%, ${accentColor}0a 100%)` }}
                   />
-                  {/* Corner accent lines */}
-                  <div className="absolute top-12 right-12 w-24 h-24 border border-white/5 rotate-45 rounded-2xl" />
-                  <div className="absolute top-20 right-20 w-12 h-12 border border-amber-400/10 rotate-12 rounded-xl" />
-                  <div className="absolute bottom-24 right-[12%] w-36 h-36 border border-white/[0.04] -rotate-12 rounded-3xl" />
-
-                  {/* ── Ambient glow ── */}
-                  <div className="absolute top-[-10%] left-[10%] w-[500px] h-[500px] bg-blue-600/8 rounded-full blur-[140px]" />
-                  <div className="absolute bottom-[5%] right-[15%] w-[400px] h-[400px] bg-amber-500/6 rounded-full blur-[120px]" />
+                  <div className="absolute top-[-10%] left-[8%] w-[420px] h-[420px] bg-proqblue/10 rounded-full blur-[120px]" />
                 </div>
 
-                {/* ── Content ── */}
                 <div className="relative z-10 container mx-auto px-6 md:px-12 lg:px-20 py-24">
                   <div className="max-w-3xl">
-
-                    {/* Badge */}
                     {badge && (
                       <div
-                        className={`inline-flex items-center gap-2 mb-8 transition-all duration-700 ${
+                        className={`mb-8 transition-all duration-700 ${
                           isActive ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
                         }`}
                         style={{ transitionDelay: "100ms" }}
                       >
-                        <span className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-amber-400 bg-amber-400/10 border border-amber-400/20 rounded-full px-4 py-1.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                        <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-400 bg-amber-400/10 border border-amber-400/20 rounded-md px-3.5 py-1.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                           {badge}
                         </span>
                       </div>
                     )}
 
-                    {/* Main headline */}
                     <h1
-                      className={`text-4xl sm:text-5xl md:text-6xl lg:text-[4.5rem] font-black leading-[1.06] tracking-tight mb-6 text-white transition-all duration-1000 ${
+                      className={`font-display text-4xl sm:text-5xl md:text-6xl lg:text-[4.25rem] font-bold leading-[1.05] tracking-tight mb-6 text-white transition-all duration-1000 ${
                         isActive ? "opacity-100 translate-y-0" : "opacity-0 translate-y-12"
                       }`}
                       style={{ transitionDelay: "250ms" }}
                     >
-                      {/* If this is a slide with a special split format */}
                       {(title || "").includes("|") ? (
                         (title || "").split("|").map((part: string, i: number) => (
                           <span key={i} className={i % 2 === 1 ? "text-amber-400" : "text-white"}>
@@ -242,10 +193,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                       )}
                     </h1>
 
-                    {/* Subtitle / Description */}
                     {(subtitle || slide.description) && (
                       <p
-                        className={`text-base md:text-lg text-white/60 max-w-2xl mb-10 leading-relaxed font-light transition-all duration-1000 ${
+                        className={`text-base md:text-lg text-white/65 max-w-xl mb-10 leading-relaxed transition-all duration-1000 ${
                           isActive ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
                         }`}
                         style={{ transitionDelay: "450ms" }}
@@ -254,9 +204,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                       </p>
                     )}
 
-                    {/* CTAs */}
                     <div
-                      className={`flex flex-wrap gap-4 transition-all duration-1000 ${
+                      className={`flex flex-wrap gap-3 transition-all duration-1000 ${
                         isActive ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
                       }`}
                       style={{ transitionDelay: "650ms" }}
@@ -264,7 +213,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                       {ctaTxt && (
                         <Link
                           to={ctaLink || "/contact"}
-                          className="group inline-flex items-center gap-3 h-13 px-8 py-4 rounded-xl font-bold text-sm uppercase tracking-widest transition-all hover:scale-[1.03] active:scale-[0.98]"
+                          className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl font-semibold text-sm transition-all hover:brightness-110 active:scale-[0.98]"
                           style={{ backgroundColor: accentColor, color: "#020b1a" }}
                         >
                           {ctaTxt}
@@ -274,7 +223,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                       {secCtaTxt && (
                         <Link
                           to={secCtaLnk || "#"}
-                          className="inline-flex items-center gap-2 h-13 px-8 py-4 rounded-xl font-semibold text-sm uppercase tracking-widest border border-white/15 text-white/80 hover:bg-white/8 hover:text-white hover:border-white/30 transition-all"
+                          className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-medium text-sm border border-white/15 text-white/80 hover:bg-white/[0.08] hover:text-white hover:border-white/25 transition-all"
                         >
                           {secCtaTxt}
                         </Link>
@@ -288,42 +237,27 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         </div>
       </div>
 
-      {/* ── Floating stats ribbon ── */}
-      {showStats && (
-        <div className="absolute bottom-14 left-0 right-0 z-20 pointer-events-none">
-          <div className="container mx-auto px-6 md:px-12 lg:px-20">
-            <div className="flex flex-wrap gap-3">
-              <Stat value="500+" label="Installations auditées" icon={Shield} />
-              <Stat value="95%"  label="Taux de satisfaction"   icon={Award}  />
-              <Stat value="24/7" label="Support technique"      icon={Zap}    />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── Navigation arrows ── */}
       {slides.length > 1 && (
         <>
           <button
             onClick={scrollPrev}
-            className="absolute left-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-xl bg-white/5 hover:bg-white/12 text-white/60 hover:text-white transition-all backdrop-blur-md z-20 hidden md:flex items-center justify-center border border-white/8 group"
+            className="absolute left-5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl bg-white/5 hover:bg-white/[0.12] text-white/55 hover:text-white transition-all backdrop-blur-md z-20 hidden md:flex items-center justify-center border border-white/[0.08] group"
             title="Précédent"
           >
-            <ChevronLeft size={20} className="group-hover:-translate-x-0.5 transition-transform" />
+            <ChevronLeft size={18} className="group-hover:-translate-x-0.5 transition-transform" />
           </button>
           <button
             onClick={scrollNext}
-            className="absolute right-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-xl bg-white/5 hover:bg-white/12 text-white/60 hover:text-white transition-all backdrop-blur-md z-20 hidden md:flex items-center justify-center border border-white/8 group"
+            className="absolute right-5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl bg-white/5 hover:bg-white/[0.12] text-white/55 hover:text-white transition-all backdrop-blur-md z-20 hidden md:flex items-center justify-center border border-white/[0.08] group"
             title="Suivant"
           >
-            <ChevronRight size={20} className="group-hover:translate-x-0.5 transition-transform" />
+            <ChevronRight size={18} className="group-hover:translate-x-0.5 transition-transform" />
           </button>
         </>
       )}
 
-      {/* ── Slide dots ── */}
       {slides.length > 1 && (
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 z-20">
+        <div className="absolute bottom-7 left-1/2 -translate-x-1/2 flex items-center gap-2 z-20">
           {slides.map((_, i) => (
             <button
               key={i}
@@ -331,7 +265,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               className={`rounded-full transition-all duration-500 ${
                 selectedIndex === i
                   ? "w-7 h-1.5 bg-amber-400"
-                  : "w-1.5 h-1.5 bg-white/20 hover:bg-white/50"
+                  : "w-1.5 h-1.5 bg-white/25 hover:bg-white/50"
               }`}
               title={`Diapositive ${i + 1}`}
             />

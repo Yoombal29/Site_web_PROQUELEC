@@ -4,7 +4,7 @@ import { Footer } from '@/components/Footer';
 import { CommandPalette } from './CommandPalette';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { RuntimeBanner } from '@/engine/runtime';
-import { MessageCircle, Zap } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -130,20 +130,17 @@ export const MainLayout = ({ children }: { children: React.ReactNode }) => {
       <RuntimeBanner />
       {!hideGlobalHeader && <Header />}
       <CommandPalette />
-      <div className="fixed top-4 right-4 z-40">
+      <div className="fixed top-4 right-4 z-40 opacity-90 hover:opacity-100 transition-opacity">
         <LanguageSwitcher />
       </div>
 
       {/* Floating KEBE assistant button */}
       <button
         onClick={() => navigate('/expert-kebe')}
-        className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-gradient-to-br from-blue-600 to-cyan-500 text-white shadow-2xl shadow-blue-900/40 hover:shadow-blue-500/50 hover:scale-105 transition-all duration-300 flex items-center justify-center group"
+        className="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-xl bg-proqblue text-white shadow-lg shadow-proqblue/30 hover:bg-proqblue-dark hover:scale-[1.03] transition-all duration-200 flex items-center justify-center"
         title="Posez votre question à l'Assistant PROQUELEC"
       >
-        <MessageCircle className="w-6 h-6 group-hover:scale-110 transition-transform" />
-        <span className="absolute -top-1 -right-1 w-5 h-5 bg-amber-500 rounded-full flex items-center justify-center text-[9px] font-bold shadow-lg animate-pulse">
-          <Zap className="w-3 w-3" />
-        </span>
+        <MessageCircle className="w-5 h-5" />
       </button>
 
       {children}

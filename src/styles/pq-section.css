@@ -8,12 +8,12 @@
 }
 
 .pq-hero-premium::before {
-  content: "";
-  @apply pointer-events-none absolute inset-0 opacity-80;
+  content: '';
+  @apply pointer-events-none absolute inset-0 opacity-90;
   background:
-    radial-gradient(circle at 20% 20%, rgba(251, 191, 36, 0.18), transparent 32%),
-    radial-gradient(circle at 80% 10%, rgba(37, 99, 235, 0.22), transparent 34%),
-    linear-gradient(135deg, #020617 0%, #0f172a 52%, #1e3a8a 100%);
+    radial-gradient(ellipse 50% 40% at 15% 20%, rgba(35, 118, 223, 0.22), transparent 55%),
+    radial-gradient(ellipse 40% 35% at 85% 15%, rgba(245, 158, 11, 0.12), transparent 50%),
+    linear-gradient(160deg, #020b1a 0%, #0a1628 48%, #054393 100%);
 }
 
 .pq-hero-premium > * {
@@ -21,7 +21,7 @@
 }
 
 .pq-hero-inner {
-  @apply py-20 md:py-24;
+  @apply py-24 md:py-28;
 }
 
 .pq-brand {
@@ -34,7 +34,7 @@
 
 .pq-eyebrow,
 .pq-badge {
-  @apply inline-flex w-fit items-center rounded-full border border-amber-300/30 bg-amber-300/10 px-3 py-1 text-xs font-black uppercase tracking-wide text-amber-300;
+  @apply inline-flex w-fit items-center rounded-md border border-amber-300/25 bg-amber-300/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-300;
 }
 
 .pq-brand-note {
@@ -46,15 +46,15 @@
 }
 
 .pq-title {
-  @apply text-4xl font-black leading-tight md:text-6xl;
+  @apply font-display text-4xl font-bold leading-[1.08] tracking-tight md:text-6xl;
 }
 
 .pq-subtitle {
-  @apply mt-4 text-2xl font-semibold text-blue-200 md:text-3xl;
+  @apply mt-4 text-xl font-medium text-blue-200 md:text-2xl;
 }
 
 .pq-lead {
-  @apply mt-6 max-w-3xl text-lg leading-8 text-slate-300;
+  @apply mt-6 max-w-2xl text-lg leading-8 text-slate-300;
 }
 
 .pq-actions {

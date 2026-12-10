@@ -47,11 +47,11 @@ export interface TypographyTokens {
 
 export const typography: TypographyTokens = {
   fontFamily: {
-    sans: "'Inter', system-ui, -apple-system, sans-serif",
+    sans: "'Plus Jakarta Sans', 'Manrope', system-ui, -apple-system, sans-serif",
     serif: "'Merriweather', Georgia, serif",
     mono: "'JetBrains Mono', 'Fira Code', monospace",
-    heading: "'Inter', system-ui, -apple-system, sans-serif",
-    body: "'Inter', system-ui, -apple-system, sans-serif",
+    heading: "'Manrope', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
+    body: "'Plus Jakarta Sans', 'Manrope', system-ui, -apple-system, sans-serif",
   },
   fontSize: {
     xs: '0.75rem',

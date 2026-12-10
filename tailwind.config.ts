@@ -75,11 +75,13 @@ export default {
 		},
 		extend: {
 			fontFamily: {
-				roboto: ['Roboto', 'Arial', 'sans-serif'],
+				sans: ['"Plus Jakarta Sans"', 'Manrope', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+				display: ['Manrope', '"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+				roboto: ['"Plus Jakarta Sans"', 'Manrope', 'ui-sans-serif', 'sans-serif'],
 			},
 			colors: {
 				proqblue: {
-					DEFAULT: "#2376df", // bleu électrique PROQUELEC
+					DEFAULT: "#2376df",
 					dark: "#054393",
 				},
 				proqgray: {

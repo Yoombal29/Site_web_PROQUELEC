@@ -376,7 +376,7 @@ export default function SubscriptionPage() {
                     </div>
 
                     {/* Divider */}
-                    <div className={`h-px ${cfg.popular ? 'bg-blue-500/30' : 'bg-white/8'}`} />
+                    <div className={`h-px ${cfg.popular ? 'bg-blue-500/30' : 'bg-white/[0.08]'}`} />
 
                     {/* Features */}
                     <ul className="space-y-3 flex-1">
@@ -405,7 +405,7 @@ export default function SubscriptionPage() {
                         ${cfg.popular
                           ? 'bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-900/40'
                           : isFree
-                            ? 'bg-white/8 border border-white/10 text-slate-300 hover:bg-white/12'
+                            ? 'bg-white/[0.08] border border-white/10 text-slate-300 hover:bg-white/[0.12]'
                             : 'bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white shadow-lg shadow-amber-900/30'
                         }
                       `}
@@ -490,7 +490,7 @@ export default function SubscriptionPage() {
                 ].map((row, i) => (
                   <tr
                     key={row.name}
-                    className="border-b border-white/6 last:border-0 hover:bg-white/3 transition-colors"
+                    className="border-b border-white/[0.06] last:border-0 hover:bg-white/[0.03] transition-colors"
                   >
                     <td className="py-3.5 px-8 text-slate-300 font-medium">{row.name}</td>
                     {[row.free, row.premium, row.expert].map((val, j) => (
@@ -540,7 +540,7 @@ export default function SubscriptionPage() {
                 )}
               </button>
               {openFaq === i && (
-                <div className="px-5 pb-5 text-slate-400 text-sm leading-relaxed border-t border-white/8 pt-4">
+                <div className="px-5 pb-5 text-slate-400 text-sm leading-relaxed border-t border-white/[0.08] pt-4">
                   {item.a}
                 </div>
               )}
@@ -584,7 +584,7 @@ export default function SubscriptionPage() {
               <Button
                 variant="outline"
                 onClick={() => navigate('/outils')}
-                className="h-12 px-8 rounded-2xl border-white/15 text-slate-300 hover:bg-white/8 hover:text-white text-sm"
+                className="h-12 px-8 rounded-2xl border-white/15 text-slate-300 hover:bg-white/[0.08] hover:text-white text-sm"
               >
                 Voir les outils
               </Button>

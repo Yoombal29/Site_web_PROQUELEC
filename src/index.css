@@ -35,9 +35,18 @@ body {
 body {
   margin: 0 !important;
   padding: 0 !important;
+  font-family: 'Plus Jakarta Sans', 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 #root {
   width: 100%;
   min-height: 100vh;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--proq-blue) 28%, transparent);
+  color: inherit;
 }

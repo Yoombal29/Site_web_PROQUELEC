@@ -580,7 +580,7 @@ export const Header = ({ solid = false }: HeaderProps) => {
       )}
     >
       {!scrolled && dbSecondaryMenuItems.length > 0 && (
-        <div className="w-full bg-slate-900/40 backdrop-blur-md border-b border-white/5 py-2 px-6 hidden sm:block">
+        <div className="w-full bg-slate-950/50 backdrop-blur-md border-b border-white/5 py-1.5 px-6 hidden sm:block">
           <div className="container mx-auto flex justify-end gap-6">
             {dbSecondaryMenuItems
               .filter((item) => !item.parent_id)
@@ -588,9 +588,8 @@ export const Header = ({ solid = false }: HeaderProps) => {
                 <Link
                   key={item.id}
                   to={item.url}
-                  className="text-[10px] font-bold text-white/60 hover:text-white uppercase tracking-widest transition-colors flex items-center gap-2 group"
+                  className="text-[10px] font-medium text-white/55 hover:text-white tracking-[0.08em] transition-colors"
                 >
-                  <div className="w-1 h-1 rounded-full bg-orange-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                   {item.title}
                 </Link>
               ))}
@@ -614,7 +613,7 @@ export const Header = ({ solid = false }: HeaderProps) => {
       <div
         className={cn(
           'w-full relative transition-all duration-500 flex items-center header-container-vars',
-          isCompact ? 'h-[80px]' : 'h-[110px]',
+          isCompact ? 'h-[72px]' : 'h-[92px]',
         )}
       >
         <div className="container mx-auto px-4 md:px-6 h-full flex items-center">
@@ -622,14 +621,13 @@ export const Header = ({ solid = false }: HeaderProps) => {
             {/* Logo et nom */}
             <Link
               to="/"
-              className="flex items-center gap-3 sm:gap-5 flex-shrink-0 min-w-0 group relative"
+              className="flex items-center gap-3 sm:gap-4 flex-shrink-0 min-w-0 group relative"
             >
               <div className="relative">
-                <div className="absolute inset-0 bg-white/10 rounded-full blur-xl scale-125 opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
                 <img
                   src={s?.logo_url || '/logo.png'}
                   alt={s?.site_name || 'PROQUELEC'}
-                  className="w-auto object-contain transition-all duration-700 group-hover:scale-[1.3] drop-shadow-[0_0_15px_rgba(255,255,255,0.2)] header-logo-filter header-logo-dynamic"
+                  className="w-auto object-contain transition-transform duration-300 group-hover:scale-[1.04] header-logo-filter header-logo-dynamic"
                   onError={(e) => {
                     const target = e.target as HTMLImageElement;
                     if (target.src !== '/logo.png') {
@@ -640,17 +638,17 @@ export const Header = ({ solid = false }: HeaderProps) => {
                 />
               </div>
 
-              <div className="flex flex-col justify-center border-l border-white/20 pl-4 py-1">
+              <div className="flex flex-col justify-center border-l border-white/15 pl-4 py-1">
                 {/* NOTE: Les replace() ci-dessous sont un workaround pour corriger des données
                     corrompues en base (caractères accentués mal encodés).
                     La vraie correction doit être faite dans la base de données. */}
-                <h1 className="text-lg sm:text-xl md:text-2xl font-black leading-none text-white uppercase tracking-tighter text-shadow-md">
+                <h1 className="font-display text-lg sm:text-xl md:text-2xl font-bold leading-none text-white tracking-tight">
                   {s?.site_name
                     ?.replace('S?N?GAL', 'SÉNÉGAL')
                     ?.replace('S?n?gal', 'Sénégal')
                     ?.replace(' SÉNÉGAL', '') || 'PROQUELEC'}
                 </h1>
-                <p className="text-[10px] sm:text-[11px] font-bold text-white/70 uppercase tracking-[0.1em] mt-1 text-shadow-sm">
+                <p className="text-[10px] sm:text-[11px] font-medium text-white/65 tracking-[0.08em] mt-1.5">
                   {/* NOTE: Même workaround que ci-dessus — corrompu en base. */}
                   {s?.slogan
                     ?.replace('S?curit?', 'Sécurité')

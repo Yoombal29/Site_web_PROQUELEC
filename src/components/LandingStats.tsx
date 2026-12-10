@@ -60,16 +60,11 @@ export const LandingStats = () => {
   if (!stats || stats.length === 0) return null;
 
   return (
-    <section className="py-24 lg:py-28 bg-proqblue-dark relative overflow-hidden">
-      {/* Background elements */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-white/[0.03] rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
-      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-amber-500/[0.05] rounded-full blur-3xl translate-y-1/2 -translate-x-1/3 pointer-events-none"></div>
-
-      {/* Grid pattern overlay */}
-      <div className="absolute inset-0 opacity-[0.03] pointer-events-none"
+    <section className="py-20 lg:py-24 bg-proqblue-dark relative overflow-hidden">
+      <div className="absolute inset-0 opacity-[0.04] pointer-events-none"
         style={{
           backgroundImage: `radial-gradient(circle at 1px 1px, white 1px, transparent 0)`,
-          backgroundSize: '40px 40px'
+          backgroundSize: '32px 32px'
         }}>
       </div>
 
@@ -86,15 +81,15 @@ export const LandingStats = () => {
                 transition={{ duration: 0.5, delay: idx * 0.1 }}
                 className="flex flex-col items-center text-center space-y-4 group">
 
-                <div className="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center group-hover:bg-white/[0.15] transition-all duration-300 group-hover:scale-105">
-                  <Icon className="w-7 h-7 text-amber-400" />
+                <div className="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center group-hover:bg-white/[0.14] transition-all duration-300">
+                  <Icon className="w-6 h-6 text-amber-400" />
                 </div>
 
                 <div>
-                  <div className="text-4xl md:text-5xl font-black text-white mb-1 tracking-tight">
+                  <div className="font-display text-4xl md:text-5xl font-bold text-white mb-1 tracking-tight">
                     <CountUp value={stat.value} />
                   </div>
-                  <div className="text-sm font-bold uppercase tracking-[0.1em] text-white/60">
+                  <div className="text-xs font-semibold uppercase tracking-[0.12em] text-white/55">
                     {stat.label}
                   </div>
                 </div>

@@ -75,46 +75,38 @@ export const LatestNews = ({ styles }: LatestNewsProps) => {
 
   return (
     <section
-      className="py-24 lg:py-28 px-4 relative overflow-hidden bg-slate-50/80"
+      className="py-20 lg:py-24 px-4 relative overflow-hidden bg-slate-50"
       style={styles}>
 
-      {/* Decorative background */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-0 left-0 w-96 h-96 bg-proqblue/[0.03] rounded-full blur-3xl"></div>
-        <div className="absolute bottom-0 right-0 w-96 h-96 bg-amber-500/[0.03] rounded-full blur-3xl"></div>
-      </div>
-
       <div className="container max-w-6xl mx-auto relative">
-        {/* Header */}
-        <div className="text-center mb-16 lg:mb-20">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
+        <div className="mb-14 max-w-2xl mx-auto text-center space-y-4">
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.5 }}>
-            <div className="inline-flex items-center gap-2 bg-proqblue/5 text-proqblue text-xs font-bold uppercase tracking-[0.2em] rounded-full px-5 py-2 mb-4 border border-proqblue/10">
-              <Sparkles className="w-3.5 h-3.5" />
-              Dernières Actualités
-            </div>
-          </motion.div>
+            transition={{ duration: 0.4 }}
+            className="text-xs font-semibold uppercase tracking-[0.16em] text-proqblue"
+          >
+            Actualités
+          </motion.p>
 
           <motion.h2
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.1 }}
+            transition={{ duration: 0.4, delay: 0.05 }}
             style={{ fontSize: styles?.fontSize }}
-            className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight mb-4">
+            className="font-display text-3xl md:text-4xl font-bold text-slate-900 tracking-tight">
             Blog & Actualités
           </motion.h2>
 
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-slate-500 max-w-2xl mx-auto text-lg">
-            Restez informé des conseils techniques, tendances et innovations dans le secteur électrique
+            transition={{ duration: 0.4, delay: 0.1 }}
+            className="text-slate-500 text-lg leading-relaxed">
+            Conseils techniques, tendances et innovations du secteur électrique
           </motion.p>
         </div>
 
