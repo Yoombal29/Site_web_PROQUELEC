@@ -128,7 +128,7 @@ export function PremiumFunctionalShell({
             </div>
 
             {actions.length > 0 && (
-              <div className="grid gap-3 rounded-lg border border-white/10 bg-white/8 p-3 backdrop-blur">
+              <div className="grid gap-3 rounded-lg border border-white/10 bg-white/[0.08] p-3 backdrop-blur">
                 {actions.map((action) => {
                   const ActionIcon = action.icon;
                   const content = (
