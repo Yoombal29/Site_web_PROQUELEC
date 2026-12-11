@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { useEditor } from '@craftjs/core';
+import { useEditor, Element } from '@craftjs/core';
 import type { NodeTree } from '@craftjs/core';
 import {
   Type,
@@ -987,7 +987,7 @@ const BLOCK_GROUPS = [
         label: 'Révélation au scroll',
         color: 'text-fuchsia-400',
         tags: ['animation', 'scroll', 'reveal', 'motion', 'apparition', 'framer'],
-        factory: () => <MotionRevealBlock />,
+        factory: () => <Element is={MotionRevealBlock} canvas />,
       },
     ],
   },
