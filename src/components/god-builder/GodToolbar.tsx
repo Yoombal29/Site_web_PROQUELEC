@@ -24,11 +24,17 @@ import {
   History,
   Loader2,
   FileJson,
+  Accessibility,
+  Braces,
 } from 'lucide-react';
 import { useGodEditor } from './GodEditorContext';
 import { getAuthToken } from '@/lib/api-client';
 import { useBrandingStore } from '@/stores/branding.store';
 const LazyTemplateManagerDialog = lazy(() => import('./TemplateManagerDialog').then(m => ({ default: m.TemplateManagerDialog })));
+const LazyExportDialog = lazy(() => import('./ExportDialog').then((m) => ({ default: m.ExportDialog })));
+const LazyAIGenerationDialog = lazy(() => import('./AIGenerationDialog').then((m) => ({ default: m.AIGenerationDialog })));
+const LazyCodeFirstDialog = lazy(() => import('./CodeFirstDialog').then((m) => ({ default: m.CodeFirstDialog })));
+const LazyAccessibilityPanel = lazy(() => import('./AccessibilityPanel').then((m) => ({ default: m.AccessibilityPanel })));
 import { useBuilderHistoryStore } from '@/stores/builder-history.store';
 import { useBuilderPermissions } from '@/hooks/useBuilderPermissions';
 import { createHtmlCraftStructure } from '@/lib/craft-html-structure';
@@ -86,6 +92,10 @@ export const GodToolbar = () => {
   const navigate = useNavigate();
   const [device, setDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [templateDialogOpen, setTemplateDialogOpen] = useState(false);
+  const [exportDialogOpen, setExportDialogOpen] = useState(false);
+  const [aiDialogOpen, setAiDialogOpen] = useState(false);
+  const [codeFirstOpen, setCodeFirstOpen] = useState(false);
+  const [a11yOpen, setA11yOpen] = useState(false);
 
   // ── Permissions builder ──
   const {
@@ -566,6 +576,48 @@ export const GodToolbar = () => {
           </button>
         )}
 
+        {/* Outils God Mode : IA, export, code-first, accessibilité */}
+        {isGodMode && (
+          <button
+            onClick={() => setAiDialogOpen(true)}
+            className="p-2 text-slate-500 hover:text-amber-300 hover:bg-[#252538] rounded-lg transition-colors"
+            aria-label="Ouvrir l’assistant de contenu"
+            title="Assistant de contenu (IA)"
+          >
+            <Sparkles size={14} className="text-amber-400" />
+          </button>
+        )}
+        {isGodMode && (
+          <button
+            onClick={() => setExportDialogOpen(true)}
+            className="p-2 text-slate-500 hover:text-emerald-300 hover:bg-[#252538] rounded-lg transition-colors"
+            aria-label="Exporter la page"
+            title="Exporter (React, HTML, WordPress)"
+          >
+            <Download size={14} className="text-emerald-400" />
+          </button>
+        )}
+        {isGodMode && (
+          <button
+            onClick={() => setCodeFirstOpen(true)}
+            className="p-2 text-slate-500 hover:text-sky-300 hover:bg-[#252538] rounded-lg transition-colors"
+            aria-label="Ouvrir le mode code-first"
+            title="Mode code-first (JSON)"
+          >
+            <Braces size={14} className="text-sky-400" />
+          </button>
+        )}
+        {isGodMode && (
+          <button
+            onClick={() => setA11yOpen(true)}
+            className="p-2 text-slate-500 hover:text-cyan-300 hover:bg-[#252538] rounded-lg transition-colors"
+            aria-label="Ouvrir l’audit d’accessibilité"
+            title="Accessibilité WCAG"
+          >
+            <Accessibility size={14} className="text-cyan-400" />
+          </button>
+        )}
+
         {/* HTML Editor Dialog (Global) */}
         <Dialog open={htmlDialogOpen} onOpenChange={setHtmlDialogOpen}>
           <DialogTrigger asChild>
@@ -832,6 +884,31 @@ export const GodToolbar = () => {
       </button>
 
       <Suspense fallback={null}><LazyTemplateManagerDialog open={templateDialogOpen} onOpenChange={setTemplateDialogOpen} /></Suspense>
+      <Suspense fallback={null}>
+        {exportDialogOpen && (
+          <LazyExportDialog
+            open={exportDialogOpen}
+            onOpenChange={setExportDialogOpen}
+            getStructure={() => query.serialize()}
+            pageTitle={pageData?.title}
+          />
+        )}
+      </Suspense>
+      <Suspense fallback={null}>
+        {aiDialogOpen && (
+          <LazyAIGenerationDialog open={aiDialogOpen} onOpenChange={setAiDialogOpen} />
+        )}
+      </Suspense>
+      <Suspense fallback={null}>
+        {codeFirstOpen && (
+          <LazyCodeFirstDialog open={codeFirstOpen} onOpenChange={setCodeFirstOpen} />
+        )}
+      </Suspense>
+      <Suspense fallback={null}>
+        {a11yOpen && (
+          <LazyAccessibilityPanel open={a11yOpen} onOpenChange={setA11yOpen} />
+        )}
+      </Suspense>
     </div>
   );
 };
