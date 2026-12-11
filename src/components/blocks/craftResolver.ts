@@ -158,6 +158,7 @@ import {
 import { NavMenuBlock, MenuItemBlock, MegaMenuContainerBlock } from './MegaMenuBlock';
 import { OffCanvasPanelBlock, OffCanvasToggleBlock } from './OffCanvasBlock';
 import { HeaderBuilderBlock, FooterBuilderBlock } from './HeaderFooterBlocks';
+import { ElectricHeroBlock, ElectricServicesBlock, ElectricContactBlock } from './SectorBlocks';
 import { TemplateErrorBoundary } from '../god-builder/builderTemplates';
 
 /**
@@ -329,6 +330,11 @@ export const CRAFT_RESOLVER = {
   // Header & Footer Builder
   HeaderBuilderBlock,
   FooterBuilderBlock,
+
+  // Blocs sectoriels PROQUELEC (électricité)
+  ElectricHeroBlock,
+  ElectricServicesBlock,
+  ElectricContactBlock,
 
   // Legacy / homepage-specific aliases
   cardBlock: CardBlock,

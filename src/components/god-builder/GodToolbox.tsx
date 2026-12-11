@@ -183,6 +183,7 @@ import {
 } from '../blocks/EcommerceBlocks';
 import { NavMenuBlock, MenuItemBlock, MegaMenuContainerBlock } from '../blocks/MegaMenuBlock';
 import { OffCanvasPanelBlock, OffCanvasToggleBlock } from '../blocks/OffCanvasBlock';
+import { ElectricHeroBlock, ElectricServicesBlock, ElectricContactBlock } from '../blocks/SectorBlocks';
 
 // ─────────────────────────────────────────────────────────
 // BLOCK REGISTRY
@@ -676,6 +677,27 @@ const BLOCK_GROUPS = [
     color: 'text-blue-400',
     icon: ShieldCheck,
     items: [
+      {
+        icon: Zap,
+        label: 'Hero Électrique',
+        color: 'text-blue-400',
+        tags: ['electricite', 'electricien', 'hero', 'secteur', 'proquelec'],
+        factory: () => <ElectricHeroBlock />,
+      },
+      {
+        icon: Columns,
+        label: 'Services Électriques',
+        color: 'text-blue-400',
+        tags: ['services', 'electricite', 'grille', 'installation', 'depannage'],
+        factory: () => <ElectricServicesBlock />,
+      },
+      {
+        icon: MapPin,
+        label: 'Contact / Devis',
+        color: 'text-amber-400',
+        tags: ['contact', 'devis', 'telephone', 'electricite'],
+        factory: () => <ElectricContactBlock />,
+      },
       {
         icon: ClipboardCheck,
         label: 'Checklist conformité',
