@@ -75,8 +75,8 @@ export const AIGenerationPanel: React.FC<AIGenerationPanelProps> = ({
       } else {
         setError('La génération n\'a pas retourné de blocs valides.');
       }
-    } catch (err: any) {
-      setError(err?.message || 'Erreur lors de la génération');
+    } catch (err) {
+      setError((err instanceof Error ? err.message : err?.message) || 'Erreur lors de la génération');
     } finally {
       setIsGenerating(false);
     }

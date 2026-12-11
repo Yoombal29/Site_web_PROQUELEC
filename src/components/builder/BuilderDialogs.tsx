@@ -11,23 +11,38 @@ import {
 import BuilderPageRenderer from './BuilderPageRenderer';
 import type { Block } from '@/types/builder';
 
+interface BlockVersion {
+  id: string;
+  version: number;
+  title: string;
+  timestamp: string;
+  changeLog: string;
+}
+
+interface PageAnalytics {
+  views: number;
+  uniqueVisitors: number;
+  avgTime: string;
+  bounceRate: string;
+}
+
 interface BuilderDialogsProps {
   showPreview: boolean;
   setShowPreview: (show: boolean) => void;
   previewMode: 'desktop' | 'tablet' | 'mobile';
   setPreviewMode: (mode: 'desktop' | 'tablet' | 'mobile') => void;
   blocks: Block[];
-  pageData: any;
+  pageData: Record<string, unknown>;
   versionDialogOpen: boolean;
   setVersionDialogOpen: (open: boolean) => void;
   versionChangeLog: string;
   setVersionChangeLog: (log: string) => void;
   handleCreateVersion: () => void;
-  pageVersions: any[];
+  pageVersions: BlockVersion[];
   handleRestoreVersion: (versionId: string) => void;
   showAnalytics: boolean;
   setShowAnalytics: (show: boolean) => void;
-  analyticsData: { views: number; uniqueVisitors: number; avgTime: string; bounceRate: string } | null;
+  analyticsData: PageAnalytics | null;
 }
 
 export const BuilderDialogs: React.FC<BuilderDialogsProps> = ({

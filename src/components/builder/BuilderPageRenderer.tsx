@@ -83,7 +83,7 @@ const getUsedFonts = (blocks: Block[]): Set<string> => {
   if (!blocks) return fonts;
 
   blocks.forEach((block) => {
-    const baseStyle = (block.style as any)?.base || block.style || {};
+    const baseStyle = (block.style as BlockStyle | undefined)?.base || block.style || {};
     if (baseStyle.fontFamily && !['sans', 'serif', 'mono', 'inherit'].includes(baseStyle.fontFamily)) {
       fonts.add(baseStyle.fontFamily);
     }
@@ -101,11 +101,11 @@ const generateResponsiveCss = (blocks: Block[]): string => {
   if (!blocks) return css;
 
   blocks.forEach((block) => {
-    const rawStyle = block.style as any;
+    const rawStyle = block.style as BlockStyle | undefined;
     if (rawStyle && (rawStyle.tablet || rawStyle.mobile || rawStyle.dark)) {
       const id = sanitizeCSSSelector(block.id);
       
-      const toCssString = (styleObj: any) => {
+      const toCssString = (styleObj: Record<string, unknown>) => {
         if (!styleObj) return '';
         return Object.entries(styleObj)
           .filter(([k]) => k !== 'className' && k !== 'customCss')
@@ -155,12 +155,12 @@ const BlockRenderer = React.memo<{
     ) : null;
   }
 
-  const rawStyle = block.style as any;
+  const rawStyle = block.style as BlockStyle | undefined;
   const hasNested = rawStyle && (rawStyle.base || rawStyle.tablet || rawStyle.mobile || rawStyle.dark);
   const baseStyle = hasNested ? rawStyle.base : rawStyle;
 
   // Support new schema { props: {...} } and legacy schema { content: {...} }
-  const blockProps = (block as any).props || block.content || {};
+  const blockProps = (block?.props ?? block?.content ?? {}) as BlockContent;
 
   const componentRender = (
     <BlockErrorBoundary blockId={block.id}>
@@ -251,7 +251,7 @@ const BuilderPageRenderer: React.FC<PageRendererProps> = ({
       <style dangerouslySetInnerHTML={{ __html: generateResponsiveCss(blocks) }} />
       {blocks.map((block) => {
         // Skip disabled blocks (new schema)
-        if ((block as any).enabled === false) return null;
+        if (block?.enabled === false) return null;
 
         return (
           <BlockRenderer

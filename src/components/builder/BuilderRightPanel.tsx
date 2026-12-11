@@ -1,5 +1,5 @@
-import React, { useMemo, useRef, useState, useEffect } from 'react';
-import { Box, Globe, Database } from 'lucide-react';
+import React, { useMemo, useState, useEffect } from 'react';
+import { Box, Globe } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PropertyPanel from './PropertyPanel';
 import PageSettingsPanel from './PageSettingsPanel';
@@ -68,12 +68,7 @@ export const BuilderRightPanel: React.FC<BuilderRightPanelProps> = React.memo(({
     designOptions: pageData.designOptions as unknown as Record<string, unknown>,
     isPublished: pageData.isPublished,
     workflowStatus: pageData.workflowStatus
-  } : undefined, [
-    pageData?.title, pageData?.slug, pageData?.metaDescription,
-    pageData?.metaKeywords, pageData?.metaRobots, pageData?.customCss,
-    pageData?.customJs, pageData?.designOptions, pageData?.isPublished,
-    pageData?.workflowStatus
-  ]);
+  } : undefined, [pageData]);
 
   const pageSettingsForPropertyPanel = useMemo(() => pageData ? {
     title: pageData.title,
@@ -85,11 +80,7 @@ export const BuilderRightPanel: React.FC<BuilderRightPanelProps> = React.memo(({
     customJs: pageData.customJs,
     isPublished: pageData.isPublished,
     workflowStatus: pageData.workflowStatus
-  } : undefined, [
-    pageData?.title, pageData?.slug, pageData?.metaDescription,
-    pageData?.metaKeywords, pageData?.metaRobots, pageData?.customCss,
-    pageData?.customJs, pageData?.isPublished, pageData?.workflowStatus
-  ]);
+  } : undefined, [pageData]);
 
   return (
     <aside aria-label="Panneau de propriétés" data-testid="property-panel" className="border-l border-slate-200 flex flex-col shadow-sm z-10 w-[400px] min-w-[400px] bg-white transition-all duration-300 shrink-0">
