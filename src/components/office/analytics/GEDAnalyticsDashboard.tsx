@@ -114,7 +114,7 @@ export function GEDAnalyticsDashboard() {
         { id: '2', title: 'Devis Installation Électrique', user: 'Marie Martin', date: '2026-01-30T11:15:00', status: 'pending' },
         { id: '3', title: 'Plan Schéma Unifilaire', user: 'Pierre Durand', date: '2026-01-30T09:45:00', status: 'approved' },
         { id: '4', title: 'Photos Chantier Site XYZ', user: 'Sophie Bernard', date: '2026-01-29T16:20:00', status: 'approved' },
-        { id: '5', title: 'Rapport Conformité NF C 15-100', user: 'Luc Petit', date: '2026-01-29T14:10:00', status: 'pending' }]
+        { id: '5', title: 'Rapport Conformité NS 01-001', user: 'Luc Petit', date: '2026-01-29T14:10:00', status: 'pending' }]
 
       });
     } finally {

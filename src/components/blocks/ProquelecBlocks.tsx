@@ -2085,7 +2085,7 @@ PricingBlock.craft = {
 const DEFAULT_FAQ = [
   {
     q: "Quels types d'audits réalisez-vous ?",
-    a: 'Nous réalisons des audits électriques complets conformes aux normes NF C 15-100.',
+    a: 'Nous réalisons des audits électriques selon les exigences vérifiables de la NS 01-001.',
   },
   {
     q: "Quelle est la durée d'un audit ?",

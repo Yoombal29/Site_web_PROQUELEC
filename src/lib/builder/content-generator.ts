@@ -90,7 +90,7 @@ export const SECTOR_PRESETS: Record<BusinessSector, SectorPreset> = {
     emoji: '⚡',
     keywords: ['electricite', 'électricien', 'électricité', 'installation', 'depannage', 'tableau', 'btp'],
     colors: { primary: '#2563eb', secondary: '#0f172a', accent: '#f59e0b', surface: '#ffffff', text: '#0f172a' },
-    badge: 'Électricité certifiée NF C 15-100',
+    badge: 'Référentiel NS 01-001',
     headline: 'Votre électricien de confiance, disponible 24/7',
     subheadline:
       'Installation, maintenance et dépannage électrique. Des interventions rapides, propres et garanties.',
@@ -635,7 +635,7 @@ export function suggestBlocks(sector: BusinessSector): BlockSuggestion[] {
     electricite: [
       { type: 'ElectricHeroBlock', label: 'Hero électricité', description: 'Hero sectoriel prêt à personnaliser.', priority: 'essential' },
       { type: 'ElectricServicesBlock', label: 'Services électriques', description: 'Installation, maintenance, dépannage.', priority: 'essential' },
-      { type: 'ElectricComplianceBlock', label: 'Conformité NF C 15-100', description: 'Crédibilité et obligations réglementaires.', priority: 'recommended' },
+      { type: 'ElectricComplianceBlock', label: 'Conformité NS 01-001', description: 'Référentiel sénégalais et obligations réglementaires.', priority: 'recommended' },
       { type: 'ElectricProjectsBlock', label: 'Réalisations', description: 'Montrez des chantiers concrets.', priority: 'recommended' },
     ],
     sante: [

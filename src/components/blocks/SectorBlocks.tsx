@@ -19,7 +19,7 @@ import {
 // ─────────────────────────────────────────────
 export const ElectricHeroBlock = (props: any) => {
   const {
-    badge = 'Électricité certifiée NF C 15-100',
+    badge = 'Référentiel NS 01-001',
     headline = 'Votre électricien de confiance au Sénégal',
     subheadline = 'Installation, maintenance et dépannage électrique. Intervention rapide, travail soigné, garantie incluse.',
     ctaLabel = 'Demander un devis gratuit',
@@ -209,7 +209,7 @@ const ElectricHeroSettings = () => {
 ElectricHeroBlock.craft = {
   displayName: 'Hero Électrique',
   props: {
-    badge: 'Électricité certifiée NF C 15-100',
+    badge: 'Référentiel NS 01-001',
     headline: 'Votre électricien de confiance au Sénégal',
     subheadline:
       'Installation, maintenance et dépannage électrique. Intervention rapide, travail soigné, garantie incluse.',
@@ -239,7 +239,7 @@ export const ElectricServicesBlock = (props: any) => {
     subtitle = 'Une expertise complète pour vos installations, de l’étude à la mise en service.',
     service1Icon = '⚡',
     service1Title = 'Installation électrique',
-    service1Text = 'Tableaux, câblage et mise aux normes NF C 15-100 pour logements et locaux professionnels.',
+    service1Text = 'Tableaux, câblage et mises en conformité selon NS 01-001 pour logements et locaux professionnels.',
     service2Icon = '🔧',
     service2Title = 'Maintenance préventive',
     service2Text = 'Contrôles réguliers, thermographie et entretien pour garantir la sécurité de vos installations.',
@@ -375,7 +375,7 @@ ElectricServicesBlock.craft = {
     service1Icon: '⚡',
     service1Title: 'Installation électrique',
     service1Text:
-      'Tableaux, câblage et mise aux normes NF C 15-100 pour logements et locaux professionnels.',
+      'Tableaux, câblage et mises en conformité selon NS 01-001 pour logements et locaux professionnels.',
     service2Icon: '🔧',
     service2Title: 'Maintenance préventive',
     service2Text:
@@ -529,13 +529,13 @@ ElectricContactBlock.craft = {
 };
 
 // ─────────────────────────────────────────────
-// 4. CONFORMITÉ NF C 15-100
+// 4. CONFORMITÉ NS 01-001
 // ─────────────────────────────────────────────
 export const ElectricComplianceBlock = (props: any) => {
   const {
     title = 'Conformité & certifications',
-    subtitle = 'Des installations contrôlées et conformes à la norme NF C 15-100.',
-    item1Title = 'Norme NF C 15-100',
+    subtitle = 'Des installations contrôlées selon la norme sénégalaise NS 01-001.',
+    item1Title = 'Norme NS 01-001',
     item1Text = 'Installations vérifiées et mises en conformité par nos techniciens habilités.',
     item2Title = 'Attestation de conformité',
     item2Text = 'Document officiel remis après contrôle, exigible par votre assurance.',
@@ -663,11 +663,11 @@ const ElectricComplianceSettings = () => {
 };
 
 ElectricComplianceBlock.craft = {
-  displayName: 'Conformité NF C 15-100',
+  displayName: 'Conformité NS 01-001',
   props: {
     title: 'Conformité & certifications',
-    subtitle: 'Des installations contrôlées et conformes à la norme NF C 15-100.',
-    item1Title: 'Norme NF C 15-100',
+    subtitle: 'Des installations contrôlées selon la norme sénégalaise NS 01-001.',
+    item1Title: 'Norme NS 01-001',
     item1Text: 'Installations vérifiées et mises en conformité par nos techniciens habilités.',
     item2Title: 'Attestation de conformité',
     item2Text: 'Document officiel remis après contrôle, exigible par votre assurance.',

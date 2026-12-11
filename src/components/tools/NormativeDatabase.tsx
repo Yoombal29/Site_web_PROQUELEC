@@ -819,7 +819,7 @@ export default function NormativeDatabase() {
             <AlertDescription className="text-xs text-slate-400">
               <strong className="text-slate-300">Rappel différentiels :</strong> Type AC : courant
               alternatif sinusoïdal — Type A : courant alternatif et pulsé — Type S : sélectif
-              (retardé) pour protection incendie. Seul le 30 mA protège directement les personnes.
+              (retardé) pour protection incendie. Le DDR 30 mA fournit une protection complémentaire renforcée des personnes.
             </AlertDescription>
           </Alert>
 

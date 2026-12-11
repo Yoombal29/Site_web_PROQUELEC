@@ -144,7 +144,7 @@ export default function GroundingGuide() {
       resistance: r,
       compliant,
       message: `${color} Résistance ≈ ${r.toFixed(1)} Ω — ${
-        compliant ? 'Conforme NS 01-001 (R ≤ 100 Ω)' : 'Non conforme — dépasse la limite de 100 Ω'
+        compliant ? 'Indication pratique TT compatible (R ≤ 100 Ω)' : 'Dépasse l’indication pratique de 100 Ω — vérification requise'
       }`,
     });
   };
@@ -464,7 +464,7 @@ export default function GroundingGuide() {
                     </strong>
                   </p>
                   <p className="text-xs text-slate-500">
-                    Condition NS 01-001 : R ≤ 100 Ω (pour DDR 30 mA)
+                    Indication pratique en schéma TT : R ≤ 100 Ω (avec DDR 30 mA)
                   </p>
                 </div>
               </div>

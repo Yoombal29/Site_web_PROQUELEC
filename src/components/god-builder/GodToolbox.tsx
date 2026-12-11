@@ -718,7 +718,7 @@ const BLOCK_GROUPS = [
       },
       {
         icon: ShieldCheck,
-        label: 'Conformité NF C 15-100',
+        label: 'Conformité NS 01-001',
         color: 'text-emerald-400',
         tags: ['conformite', 'norme', 'nfc15100', 'certification', 'electricite'],
         factory: () => <ElectricComplianceBlock />,

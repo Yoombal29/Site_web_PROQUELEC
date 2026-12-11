@@ -13,7 +13,9 @@
  * Formules :
  * - Chute tension : ΔU = (2 × L × I × ρ) / S
  * - Échauffement thermique : P = I² × R
- * - Conformité : ΔU ≤ 3% pour alimentation, ≤ 5% circuit
+ * - Conformité : limites du tableau 52V de la NS 01-001
+ * - Type A : 3% éclairage / 5% autres usages
+ * - Type B : 6% éclairage / 8% autres usages
  */
 
 export interface Tronçon {
@@ -72,11 +74,11 @@ export class TronçonEngine {
     const tempLimiteAdmissible = 70;
 
     // ========== VÉRIFICATION CONFORMITÉ NS 01-001 ==========
-    // Article 523 : Chute tension ≤ 3% entre source et tableau principal
-    //              ≤ 5% entre tableau principal et point d'utilisation
-    const conformiteChute = chuteTensionPercent <= 3; // On applique 3% (strict)
+    // Article 525 / Tableau 52V : limites selon le type d'alimentation et d'usage.
+    // Le moteur de tronçon utilise ici la limite la plus restrictive Type A/éclairage.
+    const conformiteChute = chuteTensionPercent <= 3;
 
-    // Article 525 : Protection contre surcharges
+    // Article 523 : Protection contre surcharges
     // Le conducteur doit supporter le courant nominal sans échauffement excessif
     const conformiteThermique = puissance <= 50; // Limite arbitraire (watts)
 
@@ -173,7 +175,7 @@ export class TronçonEngine {
     const resistivite = this.RESISTIVITE[materiau];
 
     // Inverse formula : S = (2 × L × I × ρ) / ΔU
-    // On applique ΔU = 3% de 230V = 6.9V
+    // Référence conservatrice Type A/éclairage : 3% de 230 V = 6.9 V
     const deltaUMax = 6.9;
     const sectionMin = (2 * longueur * courant * resistivite) / deltaUMax;
 

@@ -171,8 +171,8 @@ export default function EarthResistanceChecker() {
             <i className="fas fa-info-circle mr-2"></i>Informations importantes
           </h4>
           <ul className="text-sm text-yellow-800 space-y-1 list-disc pl-5">
-            <li>Un différentiel 30 mA est <strong>obligatoire</strong> pour protéger les personnes</li>
-            <li>Seul le 30 mA déclenche avant le seuil de danger électrique</li>
+            <li>Un différentiel 30 mA assure une protection complémentaire renforcée des personnes</li>
+            <li>Dans les circuits concernés, le déclenchement 30 mA doit être vérifié selon les règles NS 01-001</li>
             <li>Le test avec un Telluromètre valide l'efficacité réelle de la protection</li>
           </ul>
         </div>

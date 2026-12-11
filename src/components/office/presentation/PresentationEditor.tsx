@@ -35,7 +35,7 @@ export function PresentationEditor({ presentationId, initialSlides, onSave }: Pr
         <h2>Contexte du Projet</h2>
         <ul>
           <li>Objectif: Installation électrique complète</li>
-          <li>Norme: NF C 15-100</li>
+          <li>Norme: NS 01-001</li>
           <li>Budget: XX €</li>
           <li>Délai: XX semaines</li>
         </ul>

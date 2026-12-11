@@ -20,7 +20,7 @@ export const INDUSTRIES: IndustryContent[] = [
       { icon: '🔧', name: 'Service 2', desc: 'Accompagnement personnalisé à chaque étape' },
       { icon: '🛡️', name: 'Service 3', desc: 'Qualité et fiabilité au meilleur niveau' },
     ]},
-    about: { title: 'À Propos', text: 'Fort de 15 ans d\'expérience, notre équipe d\'experts met son savoir-faire au service de vos projets. Nous combinons innovation et tradition pour offrir des solutions sur mesure.' },
+    about: { title: 'À Propos', text: 'Notre équipe met son savoir-faire au service de vos projets électriques, avec une approche technique, locale et vérifiable.' },
     stats: [
       { value: '500+', label: 'Clients' }, { value: '15', label: 'Années' }, { value: '99%', label: 'Satisfaction' },
     ],

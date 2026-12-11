@@ -36,7 +36,7 @@ const templates: Template[] = [
         id: 'rapport-intervention',
         type: 'document',
         name: 'Rapport d\'Intervention',
-        description: 'Rapport technique conforme NF C 15-100',
+        description: 'Rapport technique selon NS 01-001',
         category: 'Technique',
         icon: <FileCheck className="h-6 w-6" />,
         gradient: 'from-blue-500 to-cyan-500'

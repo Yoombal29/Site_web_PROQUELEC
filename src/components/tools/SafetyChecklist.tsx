@@ -70,7 +70,7 @@ const CATEGORIES: ChecklistCategory[] = [
     title: 'Conformité',
     icon: FileCheck,
     items: [
-      { id: 'conf-1', label: 'Installation conforme NF C15-100' },
+      { id: 'conf-1', label: 'Installation conforme NS 01-001' },
       { id: 'conf-2', label: 'Distance prises/eau respectée' },
       { id: 'conf-3', label: 'Volumes salle de bains respectés' },
       { id: 'conf-4', label: 'Conduits apparents en bon état' },
@@ -299,7 +299,7 @@ export default function SafetyChecklist() {
                 <CardTitle className="text-lg text-emerald-100">
                   Checklist de sécurité électrique
                 </CardTitle>
-                <p className="text-xs text-emerald-400/60">Normes NF C15-100 / NS 01-001</p>
+                <p className="text-xs text-emerald-400/60">Référentiel NS 01-001</p>
               </div>
             </div>
             <Badge variant={statusBadge.variant} className="text-sm px-3 py-1">

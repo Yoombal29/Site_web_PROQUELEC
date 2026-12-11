@@ -239,7 +239,7 @@ const diagnosticData: DiagnosticData = {
     ],
     solutions: [
       "Planifiez une rénovation complète de l'installation",
-      'Mettez en conformité selon la norme NF C15-100 ou NS 01-001',
+      'Mettez en conformité selon la norme sénégalaise NS 01-001',
       'Remplacez les anciennes protections par des disjoncteurs',
       'Faites réaliser un diagnostic électrique complet',
     ],

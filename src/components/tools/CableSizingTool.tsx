@@ -412,8 +412,9 @@ export default function CableSizingTool() {
                   </div>
                 </div>
                 <div className="text-xs text-slate-400 space-y-1">
-                  <div>• Limite de chute de tension : 3% maximum pour les circuits d'éclairage et de puissance</div>
-                  <div>• Section minimale : 1.5 mm² pour l'éclairage, 2.5 mm² pour les prises de courant</div>
+                  <div>• Type A : 3% éclairage / 5% autres usages</div>
+                  <div>• Type B : 6% éclairage / 8% autres usages</div>
+                  <div>• Sections minimales usuelles : 1.5 mm² éclairage, 2.5 mm² prises selon le mode de pose et l'article 523</div>
                   <div>• Ib = courant d'emploi du circuit (en ampères)</div>
                   <div>• L = longueur simple du câble (en mètres)</div>
                 </div>

@@ -152,11 +152,10 @@ export class VoltageDropEngine {
    * @returns boolean - True si conforme, false sinon
    * 
    * @description
-   * Selon la destination d'usage, les limites sont :
-   * - Éclairage : 3%
-   * - Prises de courant : 5%
-   * - Moteurs : 5%
-   * - Chauffage : 5%
+   * Selon le tableau 52V de la NS 01-001, les limites dépendent aussi du type A/B :
+   * - Type A : éclairage 3% / autres usages 5%
+   * - Type B : éclairage 6% / autres usages 8%
+   * Ce moteur conserve une limite d'usage sans substituer une règle hors champ.
    */
   validateCompliance(percentage: number, usage: string): boolean {
     // Limites selon NS 01-001

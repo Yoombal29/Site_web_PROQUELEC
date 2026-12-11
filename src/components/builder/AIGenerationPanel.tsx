@@ -32,7 +32,7 @@ interface AIGenerationPanelProps {
 const SUGGESTIONS = [
   "Crée une page d'accueil professionnelle pour une entreprise d'électricité",
   "Crée une page de présentation des services électriques (installation, maintenance, dépannage)",
-  "Crée une page de conformité électrique NF C 15-100 avec les normes et certifications",
+  "Crée une page de conformité électrique NS 01-001 avec les références normatives vérifiables",
   "Crée une page de contact avec formulaire et informations",
   "Crée une section hero moderne pour PROQUELEC avec titre accrocheur",
   "Crée une page de témoignages clients pour une entreprise électrique",
