@@ -30,7 +30,7 @@
     <li>Respecter la section minimale</li>
     <li>Contrôler à chaque intervention</li>
     <li>Documenter le raccordement</li>
-    <li>Vérifier la résistance de la prise de terre (&lt; 50 Ω)</li>
+    <li>Mesurer la résistance de terre et vérifier sa compatibilité avec le schéma TT/TN/IT, le DDR et les tensions de contact prescrits par NS 01-001</li>
     <li>Faire réaliser le contrôle par un professionnel certifié</li>
   </ul>
 

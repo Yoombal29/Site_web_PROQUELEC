@@ -105,7 +105,7 @@
   <h2>6. Tableau des contrôles essentiels</h2>
   <table>
     <tr><th>Contrôle</th><th>Outil</th><th>Critère de conformité</th></tr>
-    <tr><td>Prise de terre</td><td>Testeur de terre</td><td>&lt; 50 Ω, continuité assurée</td></tr>
+    <tr><td>Prise de terre</td><td>Testeur de terre</td><td>Valeur compatible avec le schéma de liaison et la protection différentielle</td></tr>
     <tr><td>Protection différentielle</td><td>Testeur différentiel</td><td>Présente, calibre correct</td></tr>
     <tr><td>Section des câbles</td><td>Mesure, schéma</td><td>Adaptée à la puissance</td></tr>
     <tr><td>Tableau électrique</td><td>Inspection visuelle</td><td>Identification, schéma unifilaire</td></tr>

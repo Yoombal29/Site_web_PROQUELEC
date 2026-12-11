@@ -38,7 +38,7 @@
   <ul>
     <li>Prévoir des circuits séparés pour les gros appareils</li>
     <li>Respecter les sections minimales selon la norme</li>
-    <li>Limiter la chute de tension à 3% maximum</li>
+    <li>Appliquer le tableau 52V : Type A 3 % éclairage / 5 % autres usages ; Type B 6 % éclairage / 8 % autres usages.</li>
     <li>Utiliser des tableaux électriques bien identifiés</li>
     <li>Documenter le schéma de l’installation</li>
   </ul>
@@ -113,7 +113,7 @@
   <h2>8. Ressources utiles</h2>
   <ul>
     <li><a href="https://www.promotelec.com/dimensionnement-installations/" target="_blank">Guide Promotelec : Dimensionnement</a></li>
-    <li><a href="https://www.afnor.org/" target="_blank">Norme NS 01-001 (AFNOR)</a></li>
+    <li><a href="/data/NS-01-001/final/NS_01_001.pdf" target="_blank">Texte officiel NS 01-001</a></li>
     <li><a href="https://www.legrand.fr/pro/actualites/dimensionnement-installations" target="_blank">Legrand : Tableaux de sections</a></li>
   </ul>
   <div class="encadre">

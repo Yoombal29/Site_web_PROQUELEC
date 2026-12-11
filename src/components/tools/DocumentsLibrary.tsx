@@ -424,8 +424,11 @@ export default function DocumentsLibrary({ externalSearchQuery = '' }: Documents
             ))}
           </div>
           <h2 className="mt-5 text-2xl font-black text-blue-900 md:mt-6 md:text-3xl">
-            Bibliothèque documentaire
+            Bibliothèque documentaire — NS 01-001
           </h2>
+          <p className="mt-3 max-w-5xl text-sm leading-relaxed text-slate-700 md:text-base">
+            Référentiel principal : norme sénégalaise NS 01-001. Les références NF ou IEC peuvent servir de comparaison technique dans les matériels et guides, mais ne remplacent pas la norme sénégalaise applicable.
+          </p>
           <p className="mt-3 max-w-5xl text-sm leading-relaxed text-slate-700 md:text-base">
             <strong>Quelle différence ?</strong>
             <span className="mt-4 block">
@@ -570,7 +573,7 @@ export default function DocumentsLibrary({ externalSearchQuery = '' }: Documents
 
       <div className="text-center">
         <a
-          href="https://proquelec.sn/documents/"
+          href="/documents"
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex rounded-2xl bg-blue-700 px-6 py-3 text-base font-black text-white shadow-lg shadow-blue-900/20"

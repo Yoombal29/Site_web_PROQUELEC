@@ -82,7 +82,7 @@ h3{color:#134a86}
   <h3>4. Mise à la terre</h3>
   <p class="small">Procédure et relevés recommandés :</p>
   <ul>
-    <li>Mesurer la résistance de terre et viser <strong>&lt; 30 Ω</strong> si possible ; norme locale souvent &lt; 100 Ω minimum.</li>
+    <li>Mesurer la résistance de terre et vérifier sa compatibilité avec le schéma de liaison à la terre, le DDR 30 mA et les tensions de contact prescrites par la NS 01-001.</li>
     <li>Utiliser piquets, conducteurs de protection et barrette de terre correctement dimensionnés.</li>
     <li>Documenter l'implantation et fournir schéma de terre dans le dossier COSSUEL.</li>
   </ul>
@@ -132,7 +132,7 @@ h3{color:#134a86}
     <h3>Ressources utiles</h3>
     <ul>
       <li><a href="https://www.promotelec.com/installation-residentielle/" target="_blank">Guide Promotelec : Installation résidentielle</a></li>
-      <li><a href="https://www.afnor.org/" target="_blank">Normes et sécurité (AFNOR)</a></li>
+      <li><a href="/data/NS-01-001/final/NS_01_001.pdf" target="_blank">Texte officiel NS 01-001</a></li>
       <li><a href="https://www.legrand.fr/pro/actualites/installation-residentielle" target="_blank">Legrand : Conseils et schémas</a></li>
     </ul>
   </div>

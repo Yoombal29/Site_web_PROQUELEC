@@ -1198,7 +1198,7 @@ style='font-size:10.0pt;mso-bidi-font-size:12.0pt;font-family:Symbol;
 mso-fareast-font-family:Symbol;mso-bidi-font-family:Symbol'><span
 style='mso-list:Ignore'>·<span style='font:7.0pt "Times New Roman"'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 </span></span></span><![endif]><span style='font-family:"Arial",sans-serif;
-mso-fareast-font-family:"Times New Roman"'>Limiter la chute de tension à 3%
+mso-fareast-font-family:"Times New Roman"'>Limiter la chute selon le tableau 52V : Type A 3 % éclairage / 5 % autres usages ; Type B 6 % éclairage / 8 % autres usages
 maximum<o:p></o:p></span></p>
 
 <p class=MsoNormal style='mso-margin-top-alt:auto;mso-margin-bottom-alt:auto;
@@ -1500,6 +1500,6 @@ h1{color:#2563eb}
 <tr><td>Alimentation principale</td><td>variable</td><td>voir calcul selon longueur et chute</td></tr>
 </table>
 
-<div class="small" style="margin-top:12px">Conseil : Toujours vérifier la chute de tension (%, limite 3% pour circuits terminales) et utiliser la conductivité du cuivre pour le calcul.</div>
+<div class="small" style="margin-top:12px">Conseil : vérifier la chute selon le tableau 52V de la NS 01-001 : Type A 3 % éclairage / 5 % autres usages ; Type B 6 % éclairage / 8 % autres usages.</div>
 <div class="footer">PROQUELEC — Mémento pratique • 2025</div>
 </body>

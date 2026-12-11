@@ -98,7 +98,7 @@ const NORMES_DATA: NormeEntry[] = [
     code: 'NS 01-001',
     detail: 'Installations Électriques BT - Règles',
     desc: 'Norme de référence pour toute installation électrique basse tension au Sénégal. Elle définit les exigences de sécurité, de dimensionnement, de pose et de conformité. Inspirée de la NS 01-001 française.',
-    pdf: 'https://proquelec.sn/documents/NS-01-001.pdf',
+    pdf: '/data/NS-01-001/final/NS_01_001.pdf',
   },
   {
     type: 'Normes NF',

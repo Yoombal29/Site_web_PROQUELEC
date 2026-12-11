@@ -109,7 +109,7 @@
     <tr><th>Contrôle</th><th>Outil</th><th>Critère de conformité</th></tr>
     <tr><td>Section des conducteurs</td><td>Mesure, schéma</td><td>Adaptée à la puissance et longueur</td></tr>
     <tr><td>Protection différentielle</td><td>Testeur différentiel</td><td>Présente, calibre correct</td></tr>
-    <tr><td>Mise à la terre</td><td>Testeur de terre</td><td>&lt; 50 Ω</td></tr>
+    <tr><td>Mise à la terre</td><td>Testeur de terre</td><td>Valeur compatible avec le schéma de liaison, le DDR et les tensions de contact prescrites</td></tr>
     <tr><td>Appareillage certifié</td><td>Inspection visuelle</td><td>Marquage CE, conformité</td></tr>
     <tr><td>Schéma unifilaire</td><td>Contrôle documentaire</td><td>Présent et à jour</td></tr>
   </table>
@@ -125,7 +125,7 @@
   <ul>
     <li><a href="https://www.cossuel.sn" target="_blank">Site du COSSUEL</a></li>
     <li><a href="https://www.promotelec.com/normes/" target="_blank">Guide Promotelec : Normes électriques</a></li>
-    <li><a href="https://www.afnor.org/" target="_blank">Norme NS 01-001 (AFNOR)</a></li>
+    <li><a href="/data/NS-01-001/final/NS_01_001.pdf" target="_blank">Texte officiel NS 01-001</a></li>
     <li><a href="mailto:proquelec@proquelec.sn">Contact technique PROQUELEC</a></li>
   </ul>
   <div class="encadre">

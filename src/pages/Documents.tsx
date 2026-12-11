@@ -48,7 +48,7 @@ const Documents = () => {
     <div className="min-h-screen bg-[#f8fafc]">
       <SEO
         title="Documents & Ressources - PROQUELEC"
-        description="Accédez à notre bibliothèque de documents techniques, guides de sécurité et normes électriques pour les professionnels du Sénégal." />
+        description="Bibliothèque PROQUELEC : guides, mémentos et feuillets techniques fondés sur la norme sénégalaise NS 01-001 pour les professionnels du Sénégal." />
       
 
       <Header />
@@ -58,7 +58,7 @@ const Documents = () => {
           badge="Ressources Techniques"
           title="Documents & Ressources"
           subtitle="L'expertise technique à portée de main"
-          description="Retrouvez l'intégralité des guides techniques, mémos de sécurité et textes réglementaires de PROQUELEC pour vos projets."
+          description="Retrouvez les guides techniques, mémos de sécurité et feuillets PROQUELEC structurés autour de la norme sénégalaise NS 01-001."
           gradient="bg-gradient-to-br from-proqblue-dark via-blue-900 to-slate-900"
           showSearch={true}
           searchPlaceholder="Rechercher un guide, une norme..."

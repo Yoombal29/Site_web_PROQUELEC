@@ -81,7 +81,7 @@
 <h2 style="color:#2563eb;margin-top:2em;">Ressources utiles</h2>
 <ul class="small">
 	<li><a href="https://www.promotelec.com/repérage-conducteurs/" target="_blank">Guide Promotelec : Repérage des conducteurs</a></li>
-	<li><a href="https://www.afnor.org/" target="_blank">Norme NS 01-001 (AFNOR)</a></li>
+	<li><a href="/data/NS-01-001/final/NS_01_001.pdf" target="_blank">Texte officiel NS 01-001</a></li>
 	<li><a href="https://www.legrand.fr/pro/actualites/couleurs-conducteurs" target="_blank">Legrand : Couleurs et repérage</a></li>
 </ul>
 <div style="background:#fef9c3;padding:1em;border-radius:6px;margin-top:1em;">
