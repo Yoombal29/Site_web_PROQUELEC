@@ -208,7 +208,15 @@ function createApp() {
     }
   });
 
-  // ---- Payment Admin Routes ----
+  // ---- Payment Unified + Admin Routes ----
+  try {
+    const paymentUnifiedRoutes = require('./modules/payments/payments.unified.routes');
+    app.use('/api', paymentUnifiedRoutes.router);
+    console.log('[MODULE] Mounted: unified-payments');
+  } catch (err) {
+    console.warn('[MODULE] Unified payment routes not available:', err.message);
+  }
+
   try {
     const paymentAdminRoutes = require('./modules/payments/payments.admin.routes');
     app.use('/api', paymentAdminRoutes.router);

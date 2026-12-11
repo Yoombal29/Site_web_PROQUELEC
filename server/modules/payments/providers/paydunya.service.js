@@ -24,5 +24,8 @@ module.exports = {
     status: payload.status === 'COMPLETED' ? 'completed' : 'failed',
     amount: payload.amount,
   }),
-  isConfigured: () => !!process.env.PAYDUNYA_API_KEY || !!process.env.PAYDUNYA_SECRET_KEY,
+  isConfigured: () => Boolean(
+    (process.env.PAYDUNYA_MASTER_KEY && process.env.PAYDUNYA_PRIVATE_KEY && process.env.PAYDUNYA_TOKEN)
+    || (process.env.PAYDUNYA_API_KEY && process.env.PAYDUNYA_SECRET_KEY)
+  ),
 };

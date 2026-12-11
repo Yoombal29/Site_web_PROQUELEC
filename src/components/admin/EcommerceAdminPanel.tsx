@@ -286,8 +286,27 @@ export function EcommerceAdminPanel() {
                   })
                 }
                 className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-sm">
-                <option value="paydunya">PayDunya (Orange Money, Wave, Carte)</option>
-                <option value="stripe">Stripe</option>
+                <optgroup label="Sénégal / agrégateurs">
+                  <option value="paydunya">PayDunya — Orange Money, Wave, Free Money, cartes</option>
+                  <option value="paytech">PayTech — OM, Wave, Free, cartes</option>
+                  <option value="cinetpay">CinetPay — Afrique / Mobile Money / cartes</option>
+                  <option value="intouch">InTouch / TouchPay — OM, Wave, Free, Wari, cartes</option>
+                  <option value="senepay">SenePay — OM, Wave, Free, cartes</option>
+                </optgroup>
+                <optgroup label="Opérateurs directs">
+                  <option value="orange">Orange Money Sénégal</option>
+                  <option value="wave">Wave Sénégal</option>
+                  <option value="free">Free Money Sénégal</option>
+                </optgroup>
+                <optgroup label="Afrique / international">
+                  <option value="flutterwave">Flutterwave</option>
+                  <option value="fedapay">FedaPay</option>
+                  <option value="moneroo">Moneroo</option>
+                  <option value="bictorys">Bictorys</option>
+                  <option value="kkiapay">Kkiapay</option>
+                  <option value="julaya">Julaya</option>
+                  <option value="stripe">Stripe — cartes internationales</option>
+                </optgroup>
                 <option value="mock">Mode mock (pas de vrai paiement)</option>
               </select>
             </SettingsRow>

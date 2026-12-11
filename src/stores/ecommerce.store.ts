@@ -62,7 +62,23 @@ export interface Order {
   createdAt: string;
 }
 
-type PaymentProvider = 'paydunya' | 'stripe' | 'mock';
+type PaymentProvider =
+  | 'paydunya'
+  | 'paytech'
+  | 'cinetpay'
+  | 'fedapay'
+  | 'moneroo'
+  | 'bictorys'
+  | 'flutterwave'
+  | 'stripe'
+  | 'orange'
+  | 'wave'
+  | 'free'
+  | 'intouch'
+  | 'julaya'
+  | 'kkiapay'
+  | 'senepay'
+  | 'mock';
 
 interface EcommerceState {
   products: Product[];
@@ -213,33 +229,33 @@ syncDocumentCatalog: (assets) => {
           createdAt: new Date().toISOString(),
         };
 
-        // Try server payment if provider is paydunya or stripe
-        if (state.paymentProvider === 'paydunya' || state.paymentProvider === 'stripe') {
+        // Création d’une session via le registre unifié backend.
+        if (state.paymentProvider !== 'mock') {
           try {
-            const endpoint = state.paymentProvider === 'paydunya'
-              ? '/api/payments/paydunya/checkout'
-              : '/api/payments/checkout';
-
             interface CheckoutSession {
               url?: string;
               token?: string;
               id?: string;
+              status?: string;
+              provider?: string;
             }
 
-            const session = await apiFetch<CheckoutSession>(endpoint, {
+            const session = await apiFetch<CheckoutSession>('/api/payments/checkout', {
               method: 'POST',
               body: JSON.stringify({
-                amount: Math.round(total * 100), // cents / FCFA
+                provider: state.paymentProvider,
+                amount: state.currency === 'XOF' ? Math.round(total) : total,
                 currency: state.currency,
                 description: `Commande ${orderRef}`,
-                metadata: { order_ref: orderRef },
+                metadata: { order_ref: orderRef, email: customer.email },
                 customer: {
                   name: customer.name,
                   email: customer.email,
                   phone: customer.phone,
                 },
                 storeName: 'PROQUELEC Shop',
-                channels: ['orange-money', 'wave'],
+                phone: customer.phone,
+                methods: ['orange-money', 'wave', 'free-money', 'visa', 'mastercard'],
               }),
             });
 

@@ -245,7 +245,7 @@ export const CheckoutBlock = (props: any) => {
   const checkoutError = useEcommerceStore((s) => s.checkoutError);
   const resetCheckoutState = useEcommerceStore((s) => s.resetCheckoutState);
   const [submitted, setSubmitted] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<'orange-money' | 'wave' | 'card'>('orange-money');
+  const [paymentMethod, setPaymentMethod] = useState<'orange-money' | 'wave' | 'free-money' | 'card'>('orange-money');
   const [form, setForm] = useState({ name: '', email: '', address: '', city: '', phone: '' });
 
   // Redirect to PayDunya when URL is received
@@ -289,7 +289,8 @@ export const CheckoutBlock = (props: any) => {
           <div className="space-y-1.5">
             {([{ id: 'orange-money', label: 'Orange Money', icon: '📱' },
                { id: 'wave', label: 'Wave', icon: '🌊' },
-               { id: 'card', label: 'Carte bancaire', icon: '💳' },
+               { id: 'free-money', label: 'Free Money', icon: '🟣' },
+               { id: 'card', label: 'Carte bancaire Visa / Mastercard', icon: '💳' },
             ] as const).map((m) => (
               <label key={m.id} className={`flex items-center gap-2 p-2 rounded border cursor-pointer transition-all text-xs ${paymentMethod === m.id ? 'border-indigo-500 bg-indigo-50' : 'border-[#e2e8f0] hover:border-indigo-300'}`}>
                 <input type="radio" name="payment" checked={paymentMethod === m.id} onChange={() => setPaymentMethod(m.id)} className="sr-only" />
@@ -315,7 +316,7 @@ export const CheckoutBlock = (props: any) => {
       </button>
 
       {paymentProvider === 'paydunya' && (
-        <p className="text-[9px] text-slate-400 text-center">Paiement sécurisé via PayDunya — Orange Money, Wave ou carte</p>
+        <p className="text-[9px] text-slate-400 text-center">Paiement sécurisé via PayDunya — Orange Money, Wave, Free Money, Visa ou Mastercard</p>
       )}
     </div>
   </div>);

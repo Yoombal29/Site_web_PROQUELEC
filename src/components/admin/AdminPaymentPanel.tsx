@@ -38,6 +38,11 @@ const PROVIDER_ICONS: Record<string, React.ReactNode> = {
   kkiapay: <ShoppingCart className="w-5 h-5" />,
   julaya: <Briefcase className="w-5 h-5" />,
   paydunya: <Shield className="w-5 h-5" />,
+  stripe: <CreditCard className="w-5 h-5" />,
+  moneroo: <Globe className="w-5 h-5" />,
+  bictorys: <Globe className="w-5 h-5" />,
+  eversend: <Globe className="w-5 h-5" />,
+  yabacash: <Globe className="w-5 h-5" />,
   cash: <DollarSign className="w-5 h-5" />,
 };
 
@@ -84,8 +89,17 @@ const PROVIDER_FIELDS: Record<string, { key: string; label: string; placeholder:
   ],
   julaya: [{ key: 'JULAYA_API_KEY', label: 'Clé API Julaya', placeholder: 'jl_live_...' }],
   paydunya: [
-    { key: 'PAYDUNYA_API_KEY', label: 'Clé API PayDunya', placeholder: 'pd_live_...' },
-    { key: 'PAYDUNYA_SECRET_KEY', label: 'Clé secrète PayDunya', placeholder: '••••••••' },
+    { key: 'PAYDUNYA_MASTER_KEY', label: 'Master Key PayDunya', placeholder: 'pd_live_master_...' },
+    { key: 'PAYDUNYA_PRIVATE_KEY', label: 'Clé privée PayDunya', placeholder: '••••••••' },
+    { key: 'PAYDUNYA_TOKEN', label: 'Token PayDunya', placeholder: '••••••••' },
+  ],
+  stripe: [{ key: 'STRIPE_SECRET_KEY', label: 'Clé secrète Stripe', placeholder: 'sk_live_...' }],
+  moneroo: [{ key: 'MONEROO_API_KEY', label: 'Clé API Moneroo', placeholder: 'moneroo_...' }],
+  bictorys: [{ key: 'BICTORYS_API_KEY', label: 'Clé API Bictorys', placeholder: 'bictorys_...' }],
+  eversend: [{ key: 'EVERSEND_API_KEY', label: 'Clé API Eversend', placeholder: 'eversend_...' }],
+  yabacash: [
+    { key: 'YABACASH_API_URL', label: 'URL API Yabacash', placeholder: 'https://api...' },
+    { key: 'YABACASH_API_KEY', label: 'Clé API Yabacash', placeholder: '••••••••' },
   ],
 };
 
