@@ -576,7 +576,7 @@ const PAGES = {
     <div class="sr-scale d1"><div class="text-3xl font-black mb-1" style="color:#a5b4fc">QUALI-ELEC</div><div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Label phare</div></div>
     <div class="sr-scale d2"><div class="text-4xl font-black mb-1" style="color:#a5b4fc">3 ans</div><div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Validité certification</div></div>
     <div class="sr-scale d3"><div class="text-4xl font-black mb-1" style="color:#a5b4fc" class="stat-val" data-count="20" data-suffix="+">20+</div><div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Modules formation</div></div>
-    <div class="sr-scale d4"><div class="text-3xl font-black mb-1" style="color:#a5b4fc">SN 01-015</div><div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Norme de référence</div></div>
+    <div class="sr-scale d4"><div class="text-3xl font-black mb-1" style="color:#a5b4fc">NS 01-001</div><div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Norme de référence</div></div>
   </div>
 </section>`
       },
@@ -608,7 +608,7 @@ const PAGES = {
       <div class="group p-7 rounded-2xl border bg-white hover:shadow-xl transition-all duration-300 card-glow sr d4" style="border-color:#fef3c7">
         <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-5 card-icon" style="background:#fffbeb">📚</div>
         <h3 class="text-lg font-bold text-slate-900 mb-2">Documentation technique</h3>
-        <p class="text-sm text-slate-600 leading-relaxed">Normes SN 01-015, guides pratiques, mémentos de sécurité et fiches techniques téléchargeables.</p>
+        <p class="text-sm text-slate-600 leading-relaxed">Normes NS 01-001, guides pratiques, mémentos de sécurité et fiches techniques téléchargeables.</p>
       </div>
       <div class="group p-7 rounded-2xl border bg-white hover:shadow-xl transition-all duration-300 card-glow sr d5" style="border-color:#cffafe">
         <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-5 card-icon" style="background:#ecfeff">🤝</div>
@@ -794,7 +794,7 @@ const PAGES = {
   // ── 6. Normes & Ressources ───────────────────────────────────────────────
   'normes-ressources': {
     title: 'Normes & Ressources',
-    meta: 'Normes sénégalaises SN 01-015, guides pratiques, mémentos et ressources documentaires PROQUELEC.',
+    meta: 'Normes sénégalaises NS 01-001, guides pratiques, mémentos et ressources documentaires PROQUELEC.',
     nodes: [
       { label: 'CSS', html: ANIM_CSS },
       {
@@ -816,7 +816,7 @@ const PAGES = {
         label: 'Stats',
         html: `<section class="py-10 px-4" style="background:#0f172a;border-top:1px solid rgba(14,165,233,.2)">
   <div class="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-    <div class="sr-scale d1"><div class="text-3xl font-black mb-1" style="color:#38bdf8">SN 01-015</div><div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Norme de référence</div></div>
+    <div class="sr-scale d1"><div class="text-3xl font-black mb-1" style="color:#38bdf8">NS 01-001</div><div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Norme de référence</div></div>
     <div class="sr-scale d2"><div class="text-4xl font-black mb-1" style="color:#38bdf8" class="stat-val" data-count="50" data-suffix="+">50+</div><div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Documents disponibles</div></div>
     <div class="sr-scale d3"><div class="text-4xl font-black mb-1" style="color:#38bdf8">CEI</div><div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Standards internationaux</div></div>
     <div class="sr-scale d4"><div class="text-4xl font-black mb-1" style="color:#38bdf8">Free</div><div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Accès de base</div></div>
@@ -836,7 +836,7 @@ const PAGES = {
       <div class="group p-7 rounded-2xl border bg-white hover:shadow-xl transition-all duration-300 card-glow sr d1" style="border-color:#dbeafe">
         <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-5 card-icon" style="background:#eff6ff">⚖️</div>
         <h3 class="text-lg font-bold text-slate-900 mb-2">Normes nationales</h3>
-        <p class="text-sm text-slate-600 leading-relaxed">La norme sénégalaise SN 01-015 et décrets d'application. Textes officiels et arrêtés ministériels.</p>
+        <p class="text-sm text-slate-600 leading-relaxed">La norme sénégalaise NS 01-001 et décrets d'application. Textes officiels et arrêtés ministériels.</p>
       </div>
       <div class="group p-7 rounded-2xl border bg-white hover:shadow-xl transition-all duration-300 card-glow sr d2" style="border-color:#e0f2fe">
         <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-5 card-icon" style="background:#f0f9ff">📘</div>
@@ -868,12 +868,12 @@ const PAGES = {
 </section>`
       },
       {
-        label: 'SN 01-015 Détail Dark',
+        label: 'NS 01-001 Détail Dark',
         html: `<section class="py-20 px-4" style="background:linear-gradient(135deg,#0f172a 0%,#0c4a6e 50%,#1e293b 100%)">
   <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
     <div class="sr-left p-8 rounded-2xl text-center" style="background:rgba(255,255,255,.05);border:1px solid rgba(14,165,233,.3)">
       <div class="text-6xl mb-4">📐</div>
-      <div class="text-white font-black text-2xl mb-2">SN 01-015</div>
+      <div class="text-white font-black text-2xl mb-2">NS 01-001</div>
       <div class="text-slate-400 text-sm mb-6">Norme sénégalaise pour les<br>installations électriques basse tension</div>
       <hr style="border-color:rgba(255,255,255,.1)" class="mb-6">
       <div class="grid grid-cols-3 gap-4 text-center">
@@ -884,8 +884,8 @@ const PAGES = {
     </div>
     <div class="sr-right">
       <span class="inline-block px-4 py-1.5 text-xs font-semibold tracking-widest uppercase border rounded-full mb-6 badge-pulse" style="border-color:#0ea5e9;color:#38bdf8">La norme de référence</span>
-      <h2 class="text-3xl md:text-4xl font-black text-white mb-6">Comprendre<br>la SN 01-015</h2>
-      <p class="text-slate-400 mb-4 leading-relaxed">La norme sénégalaise SN 01-015 définit les règles de conception, de réalisation et de vérification des installations électriques. Elle est obligatoire pour tous les bâtiments neufs et les rénovations.</p>
+      <h2 class="text-3xl md:text-4xl font-black text-white mb-6">Comprendre<br>la NS 01-001</h2>
+      <p class="text-slate-400 mb-4 leading-relaxed">La norme sénégalaise NS 01-001 définit les règles de conception, de réalisation et de vérification des installations électriques. Elle est obligatoire pour tous les bâtiments neufs et les rénovations.</p>
       <ul class="space-y-3">
         <li class="flex items-start gap-3"><span class="w-5 h-5 rounded-full flex-shrink-0 flex items-center justify-center text-xs font-bold mt-0.5" style="background:#0ea5e9;color:white">✓</span><span class="text-slate-300 text-sm">Applicable à tous les types de bâtiments</span></li>
         <li class="flex items-start gap-3"><span class="w-5 h-5 rounded-full flex-shrink-0 flex items-center justify-center text-xs font-bold mt-0.5" style="background:#0ea5e9;color:white">✓</span><span class="text-slate-300 text-sm">Obligatoire depuis le décret d'application</span></li>
@@ -1311,7 +1311,7 @@ const PAGES = {
       <div class="p-6 rounded-xl border sr-scale d3" style="border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.02)">
         <div class="text-3xl font-black mb-3" style="color:#fbbf24">03</div>
         <h4 class="text-white font-bold mb-2">Offre Technique</h4>
-        <p class="text-slate-400 text-xs leading-relaxed">Soumettre votre proposition conforme à la norme SN 01-015.</p>
+        <p class="text-slate-400 text-xs leading-relaxed">Soumettre votre proposition conforme à la norme NS 01-001.</p>
       </div>
       <div class="p-6 rounded-xl border sr-scale d4" style="border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.02)">
         <div class="text-3xl font-black mb-3" style="color:#fbbf24">04</div>
@@ -1629,7 +1629,7 @@ const PAGES = {
       </div>
       <div class="group p-7 rounded-2xl border bg-white hover:shadow-xl transition-all duration-300 card-glow sr d3" style="border-color:#e2e8f0">
         <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-5 card-icon" style="background:#faf5ff">📖</div>
-        <h3 class="text-lg font-bold text-slate-900 mb-2">Règles Normes SN 01-015</h3>
+        <h3 class="text-lg font-bold text-slate-900 mb-2">Règles Normes NS 01-001</h3>
         <p class="text-sm text-slate-600 leading-relaxed mb-4">Maîtrisez la norme officielle pour concevoir, installer et contrôler les réseaux électriques basse tension.</p>
         <span class="text-xs font-bold" style="color:#6d28d9">Durée: 4 jours</span>
       </div>

@@ -136,7 +136,7 @@ const pages = [
     metrics: [
       ['5 min', 'Lecture cible'],
       ['4', 'Rubriques'],
-      ['SN 01-015', 'R&eacute;f&eacute;rentiel'],
+      ['NS 01-001', 'R&eacute;f&eacute;rentiel'],
       ['PDF', 'Ressources li&eacute;es'],
     ],
     sectionTitle: 'Des articles qui servent le terrain',
@@ -290,7 +290,7 @@ const pages = [
     primary: ['Voir les outils', '/outils-metier'],
     secondary: ['Demander un label', '/labels'],
     metrics: [
-      ['SN 01-015', 'R&eacute;f&eacute;rence'],
+      ['NS 01-001', 'R&eacute;f&eacute;rence'],
       ['BT / HTA', 'Habilitations'],
       ['PDF', 'Dossier technique'],
       ['Audit', 'Validation'],
@@ -448,7 +448,7 @@ const pages = [
     metrics: [
       ['6', 'Rubriques'],
       ['48h', 'Question complexe'],
-      ['SN 01-015', 'R&eacute;f&eacute;rence'],
+      ['NS 01-001', 'R&eacute;f&eacute;rence'],
       ['CTA', 'Orientation'],
     ],
     sectionTitle: 'Des r&eacute;ponses courtes et actionnables',
@@ -641,7 +641,7 @@ const pages = [
     primary: ['Demander une clarification', '/contact'],
     secondary: ['Voir la FAQ', '/faq'],
     metrics: [
-      ['SN 01-015', 'Installation BT'],
+      ['NS 01-001', 'Installation BT'],
       ['NS 01-001', 'R&eacute;f&eacute;rence'],
       ['Guides', 'Lecture terrain'],
       ['Contr&ocirc;le', 'Application'],

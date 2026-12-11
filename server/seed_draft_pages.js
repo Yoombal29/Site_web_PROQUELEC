@@ -494,7 +494,7 @@ const PAGES_CONTENT = {
       <div class="pq-stat-item"><div class="pq-stat-value">QUALI-ELEC</div><div class="pq-stat-label">Label phare</div></div>
       <div class="pq-stat-item"><div class="pq-stat-value">3 ans</div><div class="pq-stat-label">Durée de validité</div></div>
       <div class="pq-stat-item"><div class="pq-stat-value">20+</div><div class="pq-stat-label">Modules de formation</div></div>
-      <div class="pq-stat-item"><div class="pq-stat-value">SN 01-015</div><div class="pq-stat-label">Norme de référence</div></div>
+      <div class="pq-stat-item"><div class="pq-stat-value">NS 01-001</div><div class="pq-stat-label">Norme de référence</div></div>
     </div>
   </div>
 
@@ -524,7 +524,7 @@ const PAGES_CONTENT = {
         <div class="pq-card">
           <div class="pq-card-icon">📚</div>
           <h3 class="pq-card-title">Documentation technique</h3>
-          <p class="pq-card-text">Accès aux normes nationales (SN 01-015), guides pratiques, mémentos de sécurité et fiches techniques téléchargeables.</p>
+          <p class="pq-card-text">Accès aux normes nationales (NS 01-001), guides pratiques, mémentos de sécurité et fiches techniques téléchargeables.</p>
         </div>
         <div class="pq-card">
           <div class="pq-card-icon">🤝</div>
@@ -670,7 +670,7 @@ const PAGES_CONTENT = {
   // 6. Normes & Ressources
   'normes-ressources': {
     title: 'Normes & Ressources',
-    meta: 'Accédez aux normes électriques sénégalaises (SN 01-015), guides pratiques, mémento de sécurité et ressources documentaires de PROQUELEC.',
+    meta: 'Accédez aux normes électriques sénégalaises (NS 01-001), guides pratiques, mémento de sécurité et ressources documentaires de PROQUELEC.',
     content: COMMON_STYLE + `
 <div class="pq-page">
 
@@ -688,7 +688,7 @@ const PAGES_CONTENT = {
 
   <div class="pq-stats-bar">
     <div class="pq-stats-bar-inner">
-      <div class="pq-stat-item"><div class="pq-stat-value">SN 01-015</div><div class="pq-stat-label">Norme de référence</div></div>
+      <div class="pq-stat-item"><div class="pq-stat-value">NS 01-001</div><div class="pq-stat-label">Norme de référence</div></div>
       <div class="pq-stat-item"><div class="pq-stat-value">50+</div><div class="pq-stat-label">Documents disponibles</div></div>
       <div class="pq-stat-item"><div class="pq-stat-value">CEI</div><div class="pq-stat-label">Standards internationaux</div></div>
       <div class="pq-stat-item"><div class="pq-stat-value">Gratuit</div><div class="pq-stat-label">Accès de base</div></div>
@@ -706,7 +706,7 @@ const PAGES_CONTENT = {
         <div class="pq-card">
           <div class="pq-card-icon">⚖️</div>
           <h3 class="pq-card-title">Normes nationales</h3>
-          <p class="pq-card-text">La norme sénégalaise SN 01-015 et ses décrets d'application. Textes officiels, arrêtés ministériels et réglementations en vigueur.</p>
+          <p class="pq-card-text">La norme sénégalaise NS 01-001 et ses décrets d'application. Textes officiels, arrêtés ministériels et réglementations en vigueur.</p>
         </div>
         <div class="pq-card">
           <div class="pq-card-icon">📘</div>
@@ -742,12 +742,12 @@ const PAGES_CONTENT = {
       <div class="pq-split">
         <div class="pq-visual">
           <div class="pq-visual-icon">📐</div>
-          <div class="pq-visual-text"><strong>SN 01-015</strong><br>Norme sénégalaise pour les<br>installations électriques<br><br>Couvre : habitat, industrie,<br>ERP, éclairage public<br>Mise à jour régulière</div>
+          <div class="pq-visual-text"><strong>NS 01-001</strong><br>Norme sénégalaise pour les<br>installations électriques<br><br>Couvre : habitat, industrie,<br>ERP, éclairage public<br>Mise à jour régulière</div>
         </div>
         <div class="pq-split-text">
           <div class="pq-kicker">La norme de référence</div>
-          <h2>Comprendre la SN 01-015</h2>
-          <p>La norme sénégalaise SN 01-015 définit les règles de conception, de réalisation et de vérification des installations électriques. Elle est obligatoire pour tous les bâtiments neufs et les rénovations.</p>
+          <h2>Comprendre la NS 01-001</h2>
+          <p>La norme sénégalaise NS 01-001 définit les règles de conception, de réalisation et de vérification des installations électriques. Elle est obligatoire pour tous les bâtiments neufs et les rénovations.</p>
           <p>PROQUELEC vous aide à comprendre et appliquer cette norme grâce à des guides vulgarisés, des formations pratiques et un accompagnement terrain.</p>
           <ul class="pq-list">
             <li>Applicable à tous les types de bâtiments</li>

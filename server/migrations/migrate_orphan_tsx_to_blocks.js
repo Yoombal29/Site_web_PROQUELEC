@@ -421,7 +421,7 @@ PAGES.push(['formation-certification', 'Formation & Certification', buildPage('F
 PAGES.push(['formations', 'Espace Formations', buildPage('Formations', [
   heroBlock('Propulsez Votre<br/>Expertise Technique.', 'Le centre de formation PROQUELEC accompagne les professionnels du Sénégal vers la maîtrise totale des normes et de la sécurité électrique.', 'Académie Nationale'),
   featureGridBlock('Domaines d\'Excellence', [
-    { title: 'Normes Électriques', desc: 'Maîtrisez la norme SN 01-015 et garantissez des installations 100% conformes et sécurisées.', color: '#dbeafe', textColor: '#2563eb', icon: '📖' },
+    { title: 'Normes Électriques', desc: 'Maîtrisez la norme NS 01-001 et garantissez des installations 100% conformes et sécurisées.', color: '#dbeafe', textColor: '#2563eb', icon: '📖' },
     { title: 'Efficacité Énergétique', desc: 'Apprenez à optimiser la consommation énergétique pour des bâtiments durables et économiques.', color: '#d1fae5', textColor: '#059669', icon: '⚡' },
     { title: 'Habilitation Électrique', desc: 'Obtenez les certifications nécessaires pour intervenir en toute sécurité sur les installations.', color: '#fef3c7', textColor: '#d97706', icon: '🛡️' },
   ]),
