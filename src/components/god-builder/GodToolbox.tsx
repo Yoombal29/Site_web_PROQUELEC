@@ -35,6 +35,8 @@ import {
   Lock,
   ClipboardCheck,
   ShieldCheck,
+  Calendar,
+  Wand2,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api-client';
@@ -46,6 +48,7 @@ import {
   TEMPLATE_CATEGORY_LABELS,
   type TemplateCategory,
 } from './builderTemplates';
+import { SECTOR_SECTION_TEMPLATES } from './sectorTemplates';
 import { TemplatePreviewCard } from './TemplatePreviewCard';
 
 import {
@@ -192,6 +195,13 @@ import {
   ElectricPricingBlock,
   ElectricTestimonialsBlock,
 } from '../blocks/SectorBlocks';
+import {
+  GoogleMapBlock,
+  CalendlyBlock,
+  StripePaymentBlock,
+  SocialLinksBlock,
+} from '../blocks/IntegrationBlocks';
+import { MotionRevealBlock } from '../blocks/MotionBlocks';
 
 // ─────────────────────────────────────────────────────────
 // BLOCK REGISTRY
@@ -933,6 +943,55 @@ const BLOCK_GROUPS = [
     ],
   },
   {
+    label: 'Intégrations',
+    color: 'text-cyan-400',
+    icon: Share2,
+    items: [
+      {
+        icon: MapPin,
+        label: 'Google Maps',
+        color: 'text-cyan-400',
+        tags: ['map', 'carte', 'google', 'adresse', 'localisation'],
+        factory: () => <GoogleMapBlock />,
+      },
+      {
+        icon: Calendar,
+        label: 'Calendly',
+        color: 'text-cyan-400',
+        tags: ['calendly', 'rendez-vous', 'agenda', 'reservation'],
+        factory: () => <CalendlyBlock />,
+      },
+      {
+        icon: CreditCard,
+        label: 'Paiement Stripe',
+        color: 'text-violet-400',
+        tags: ['stripe', 'paiement', 'checkout', 'ecommerce', 'carte'],
+        factory: () => <StripePaymentBlock />,
+      },
+      {
+        icon: Share2,
+        label: 'Réseaux sociaux (liens)',
+        color: 'text-pink-400',
+        tags: ['social', 'facebook', 'instagram', 'linkedin', 'whatsapp', 'tiktok'],
+        factory: () => <SocialLinksBlock />,
+      },
+    ],
+  },
+  {
+    label: 'Animations',
+    color: 'text-fuchsia-400',
+    icon: Wand2,
+    items: [
+      {
+        icon: Wand2,
+        label: 'Révélation au scroll',
+        color: 'text-fuchsia-400',
+        tags: ['animation', 'scroll', 'reveal', 'motion', 'apparition', 'framer'],
+        factory: () => <MotionRevealBlock />,
+      },
+    ],
+  },
+  {
     label: 'Marketing',
     color: 'text-rose-400',
     icon: MousePointerClick,
@@ -1258,6 +1317,7 @@ const BLOCK_GROUPS = [
 ];
 
 const TEMPLATE_CATEGORY_ORDER: TemplateCategory[] = [
+  'sectors',
   'hero',
   'pages',
   'content',
@@ -1627,11 +1687,13 @@ export const GodToolbox = () => {
             <div>
               <div className="px-1 py-1 text-[9px] font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5 border-b border-[#252538]/50">
                 <Layers size={10} />
-                Modèles prédéfinis ({SECTION_TEMPLATES.length})
+                Modèles prédéfinis ({SECTION_TEMPLATES.length + SECTOR_SECTION_TEMPLATES.length})
               </div>
               <div className="space-y-4">
                 {TEMPLATE_CATEGORY_ORDER.map((cat) => {
-                  const items = SECTION_TEMPLATES.filter((t) => t.category === cat);
+                  const items = [...SECTION_TEMPLATES, ...SECTOR_SECTION_TEMPLATES].filter(
+                    (t) => t.category === cat,
+                  );
                   if (items.length === 0) return null;
                   return (
                     <div key={cat}>

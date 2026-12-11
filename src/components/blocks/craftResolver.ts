@@ -167,6 +167,13 @@ import {
   ElectricPricingBlock,
   ElectricTestimonialsBlock,
 } from './SectorBlocks';
+import {
+  GoogleMapBlock,
+  CalendlyBlock,
+  StripePaymentBlock,
+  SocialLinksBlock,
+} from './IntegrationBlocks';
+import { MotionRevealBlock } from './MotionBlocks';
 import { TemplateErrorBoundary } from '../god-builder/builderTemplates';
 
 /**
@@ -347,6 +354,15 @@ export const CRAFT_RESOLVER = {
   ElectricProjectsBlock,
   ElectricPricingBlock,
   ElectricTestimonialsBlock,
+
+  // Intégrations tierces
+  GoogleMapBlock,
+  CalendlyBlock,
+  StripePaymentBlock,
+  SocialLinksBlock,
+
+  // Animations avancées
+  MotionRevealBlock,
 
   // Legacy / homepage-specific aliases
   cardBlock: CardBlock,

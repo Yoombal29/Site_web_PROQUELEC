@@ -51,7 +51,8 @@ export type TemplateCategory =
   | 'operations'
   | 'conversion'
   | 'media'
-  | 'trust';
+  | 'trust'
+  | 'sectors';
 
 export interface SectionTemplateMeta {
   /** Temps de rendu estimé (ms) */
@@ -94,6 +95,7 @@ export const TEMPLATE_CATEGORY_LABELS: Record<TemplateCategory, string> = {
   conversion: 'Conversion & contact',
   media: 'Média & équipe',
   trust: 'Confiance & preuve',
+  sectors: 'Secteurs d’activité',
 };
 
 // ── Design System Tokens ──
