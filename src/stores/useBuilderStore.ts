@@ -46,7 +46,7 @@ const DEFAULT_BUILDER_TEMPLATES: BlockTemplate[] = [
       type: 'section',
       content: {
         title: 'Résultats mesurables',
-        subtitle: 'Objectif zéro sinistre, 500+ audits et accompagnement 24/7.',
+        subtitle: 'Objectif zéro sinistre, promotion de la qualité des installations et accompagnement technique.'
       },
       style: {
         padding: '60px 30px',
@@ -61,7 +61,7 @@ const DEFAULT_BUILDER_TEMPLATES: BlockTemplate[] = [
           id: uuidv4(),
           type: 'text-block',
           content: {
-            html: '<div class="grid gap-6 md:grid-cols-3"><div class="rounded-3xl p-6 bg-white shadow-sm"><h3 class="text-3xl font-bold">95%</h3><p class="text-sm text-slate-500 mt-2">Taux de satisfaction client</p></div><div class="rounded-3xl p-6 bg-white shadow-sm"><h3 class="text-3xl font-bold">500+</h3><p class="text-sm text-slate-500 mt-2">Installations auditées</p></div><div class="rounded-3xl p-6 bg-white shadow-sm"><h3 class="text-3xl font-bold">24/7</h3><p class="text-sm text-slate-500 mt-2">Assistance technique</p></div></div>',
+            html: '<div class="grid gap-6 md:grid-cols-3"><div class="rounded-3xl p-6 bg-white shadow-sm"><h3 class="text-3xl font-bold">1995</h3><p class="text-sm text-slate-500 mt-2">Année d’établissement</p></div><div class="rounded-3xl p-6 bg-white shadow-sm"><h3 class="text-3xl font-bold">10 000+</h3><p class="text-sm text-slate-500 mt-2">Formations dispensées depuis 2005</p></div><div class="rounded-3xl p-6 bg-white shadow-sm"><h3 class="text-3xl font-bold">14</h3><p class="text-sm text-slate-500 mt-2">Régions du Sénégal ciblées</p></div></div>',
           },
           style: {
             padding: '0',

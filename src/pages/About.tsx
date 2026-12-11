@@ -450,13 +450,13 @@ const SectionFormation = () => {
         <div className="relative z-10">
           <h3 className="text-3xl font-black mb-4 uppercase tracking-tighter">Bilan et Impact</h3>
           <p className="text-blue-200 text-lg mb-10 max-w-2xl mx-auto">
-            Plus de <strong>10 000 artisans formés</strong> et attestés à travers le Sénégal, avec un taux de satisfaction de 100%. Réduction mesurable des sinistres d'origine électrique dans les zones d'intervention.
+            Plus de <strong>10 000 formations</strong> ont été dispensées entre 2005 et 2024 dans presque toutes les régions du Sénégal.
           </p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 border-t border-white/10 pt-10">
             <div><div className="text-4xl font-black text-white mb-2">5 718</div><div className="text-xs text-blue-300 uppercase tracking-widest font-bold">Dakar</div></div>
             <div><div className="text-4xl font-black text-white mb-2">1 380</div><div className="text-xs text-blue-300 uppercase tracking-widest font-bold">Senelec <br/>(2015-17)</div></div>
             <div><div className="text-4xl font-black text-white mb-2">381</div><div className="text-xs text-blue-300 uppercase tracking-widest font-bold">Sonatel <br/>(2013-17)</div></div>
-            <div><div className="text-4xl font-black text-emerald-400 mb-2">100%</div><div className="text-xs text-blue-300 uppercase tracking-widest font-bold">Satisfaction</div></div>
+            <div><div className="text-4xl font-black text-emerald-400 mb-2">2005</div><div className="text-xs text-blue-300 uppercase tracking-widest font-bold">Début des formations</div></div>
           </div>
         </div>
       </div>
@@ -572,7 +572,7 @@ const SectionAssociation = () => {
             <Scale className="w-6 h-6" />
           </div>
           <h3 className="text-lg font-bold text-slate-900 mb-3">Statut Légal</h3>
-          <p className="text-slate-600 text-sm leading-relaxed">Association de service public régie par la loi sénégalaise n° 60-08 du 26 mars 1968. Récépissé n° 8470 MINT/DAGAT du 12 octobre 1995.</p>
+          <p className="text-slate-600 text-sm leading-relaxed">Association à but non lucratif régie par la loi sénégalaise n° 68-08 du 26 mars 1968. Récépissé n° 8470 MINT/DAGAT du 12 octobre 1995.</p>
         </div>
         <div className="p-8 rounded-2xl border border-slate-200 hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-slate-50">
           <div className="w-12 h-12 rounded-lg flex items-center justify-center mb-4 text-xl bg-emerald-100 text-emerald-600">

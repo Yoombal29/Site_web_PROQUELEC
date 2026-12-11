@@ -16,7 +16,7 @@ const stats = [
   { value: "150+", label: "Projets Accompagnés", desc: "Résidentiels, commerciaux et industriels via notre réseau de membres certifiés" },
   { value: "12", label: "Années d'Expertise", desc: "Depuis 2014 au service de la conformité électrique" },
   { value: "98%", label: "Clients Satisfaits", desc: "Taux de recommandation sur nos diagnostics et audits" },
-  { value: "3 500+", label: "Diagnostics et Contrôles Effectués", desc: "Audits de sécurité et vérifications de conformité" },
+  { value: "Depuis 2005", label: "Formations professionnelles", desc: "Artisans électriciens et professionnels en activité" }
 ];
 
 const featuredProjects = [

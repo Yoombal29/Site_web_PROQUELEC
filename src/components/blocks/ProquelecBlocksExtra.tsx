@@ -203,7 +203,7 @@ OrganizationStructureBlock.craft = {
 
 // 6. ReferenceStatsBlock
 export const ReferenceStatsBlock = (props: any) => {
-  const { title = "Notre Impact", stats = "+10 000 | Artisans formés\n+250 | Sites contrôlés\n100% | Taux de satisfaction" } = props;
+  const { title = "Notre Impact", stats = "10 000+ | Formations 2005–2024\n8 | Administrateurs\n14 | Régions ciblées" } = props;
   const { connectors: { connect, drag } } = useNode();
   const u = getUniversalStyles(props);
   const parsed = parsePipeItems(stats, (parts) => ({ number: parts[0], label: parts[1] }));
@@ -226,7 +226,7 @@ export const ReferenceStatsBlock = (props: any) => {
 };
 ReferenceStatsBlock.craft = {
   displayName: 'Stats Références',
-  props: { title: "Notre Impact", stats: "+10 000 | Artisans formés\n+250 | Sites contrôlés\n100% | Taux de satisfaction" },
+  props: { title: "Notre Impact", stats: "10 000+ | Formations 2005–2024\n8 | Administrateurs\n14 | Régions ciblées" },
   related: { settings: AutoSettingsPanel },
 };
 

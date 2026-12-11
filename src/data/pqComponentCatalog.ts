@@ -168,8 +168,8 @@ export const pqComponentCatalog = [
     description: 'Chiffre cle avec libelle court.',
     classes: ['pq-stat', 'pq-stat-value', 'pq-stat-label'],
     html: `<div class="pq-stat">
-  <p class="pq-stat-value">500+</p>
-  <p class="pq-stat-label">Dossiers suivis</p>
+  <p class="pq-stat-value">10 000+</p>
+  <p class="pq-stat-label">Formations 2005–2024</p>
 </div>`,
   },
   {
