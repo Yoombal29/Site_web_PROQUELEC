@@ -86,8 +86,8 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$SSH_KEY = "$env:USERPROFILE\.ssh\gem_vps"
-$SSH_HOST = "root@proquelec.sn"
+$SSH_KEY = "$env:USERPROFILE\.ssh\evalupro_vps_20261202"
+$SSH_HOST = "root@evalupro.proquelec.sn"
 $REMOTE_PATH = "/var/www/proquelec/www.proquelec.sn"
 $SITE_URL = "https://www.proquelec.sn"
 $REMOTE_CHANGED_MIGRATIONS = "/tmp/proquelec_changed_migrations.txt"

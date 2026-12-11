@@ -11,11 +11,25 @@ const { getProvider, getAvailableProviders } = require('./providers');
 router.get('/admin/payment-settings', async (req, res) => {
   try {
     const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-    const result = await pool.query('SELECT * FROM public.site_settings WHERE key LIKE $1', ['payment_%']);
+    let result;
+    try {
+      result = await pool.query('SELECT * FROM public.site_settings WHERE key LIKE $1', ['payment_%']);
+    } catch (schemaError) {
+      if (String(schemaError.message || '').includes('key')) {
+        result = await pool.query('SELECT * FROM public.site_settings WHERE id = 1');
+      } else {
+        throw schemaError;
+      }
+    }
+
     const settings = {};
     result.rows.forEach(row => {
-      try { settings[row.key] = JSON.parse(row.value); }
-      catch { settings[row.key] = row.value; }
+      if (row.key && row.value !== undefined) {
+        try { settings[row.key] = JSON.parse(row.value); }
+        catch { settings[row.key] = row.value; }
+      } else {
+        for (const [key, value] of Object.entries(row)) settings[key] = value;
+      }
     });
     await pool.end();
     res.json({

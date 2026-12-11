@@ -40,12 +40,34 @@ async function loadPaymentSettings() {
   if (!process.env.DATABASE_URL) return { defaultProvider: 'paydunya', providers: {}, apiKeys: {} };
   const pool = new Pool({ connectionString: process.env.DATABASE_URL });
   try {
-    const result = await pool.query(
-      'SELECT key, value FROM public.site_settings WHERE key LIKE $1',
-      ['payment_%'],
-    );
+    let result;
+    try {
+      result = await pool.query(
+        'SELECT key, value FROM public.site_settings WHERE key LIKE $1',
+        ['payment_%'],
+      );
+    } catch (schemaError) {
+      // Schéma historique: une seule ligne par site (id=1) contenant les colonnes de configuration.
+      if (String(schemaError.message || '').includes('column "key"') || String(schemaError.message || '').includes('key')) {
+        result = await pool.query('SELECT * FROM public.site_settings WHERE id = 1');
+        result.rows = result.rows.map((row) => ({
+          key: 'legacy_site_settings',
+          value: JSON.stringify(row),
+        }));
+      } else {
+        throw schemaError;
+      }
+    }
+
     const settings = {};
     result.rows.forEach((row) => {
+      if (row.key === 'legacy_site_settings') {
+        try {
+          const legacy = JSON.parse(row.value);
+          for (const [key, value] of Object.entries(legacy)) settings[key] = value;
+        } catch { /* ignore malformed legacy row */ }
+        return;
+      }
       try { settings[row.key] = JSON.parse(row.value); } catch { settings[row.key] = row.value; }
     });
     return {

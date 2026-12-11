@@ -24,10 +24,19 @@ const pool = new Pool({
 
 router.get('/payment-settings', async (_req, res) => {
   try {
-    const result = await pool.query(
-      'SELECT * FROM public.site_settings WHERE key LIKE $1',
-      ['payment_%'],
-    );
+    let result;
+    try {
+      result = await pool.query(
+        'SELECT * FROM public.site_settings WHERE key LIKE $1',
+        ['payment_%'],
+      );
+    } catch (schemaError) {
+      if (String(schemaError.message || '').includes('key')) {
+        result = await pool.query('SELECT * FROM public.site_settings WHERE id = 1');
+      } else {
+        throw schemaError;
+      }
+    }
 
     const settings = {};
     result.rows.forEach((row) => {
