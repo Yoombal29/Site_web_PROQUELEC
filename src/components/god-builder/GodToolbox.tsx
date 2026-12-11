@@ -183,7 +183,15 @@ import {
 } from '../blocks/EcommerceBlocks';
 import { NavMenuBlock, MenuItemBlock, MegaMenuContainerBlock } from '../blocks/MegaMenuBlock';
 import { OffCanvasPanelBlock, OffCanvasToggleBlock } from '../blocks/OffCanvasBlock';
-import { ElectricHeroBlock, ElectricServicesBlock, ElectricContactBlock } from '../blocks/SectorBlocks';
+import {
+  ElectricHeroBlock,
+  ElectricServicesBlock,
+  ElectricContactBlock,
+  ElectricComplianceBlock,
+  ElectricProjectsBlock,
+  ElectricPricingBlock,
+  ElectricTestimonialsBlock,
+} from '../blocks/SectorBlocks';
 
 // ─────────────────────────────────────────────────────────
 // BLOCK REGISTRY
@@ -697,6 +705,34 @@ const BLOCK_GROUPS = [
         color: 'text-amber-400',
         tags: ['contact', 'devis', 'telephone', 'electricite'],
         factory: () => <ElectricContactBlock />,
+      },
+      {
+        icon: ShieldCheck,
+        label: 'Conformité NF C 15-100',
+        color: 'text-emerald-400',
+        tags: ['conformite', 'norme', 'nfc15100', 'certification', 'electricite'],
+        factory: () => <ElectricComplianceBlock />,
+      },
+      {
+        icon: Image,
+        label: 'Réalisations Électricité',
+        color: 'text-blue-400',
+        tags: ['realisations', 'projets', 'chantiers', 'galerie', 'electricite'],
+        factory: () => <ElectricProjectsBlock />,
+      },
+      {
+        icon: DollarSign,
+        label: 'Tarifs Électricité',
+        color: 'text-emerald-400',
+        tags: ['tarifs', 'forfaits', 'prix', 'electricite', 'devis'],
+        factory: () => <ElectricPricingBlock />,
+      },
+      {
+        icon: MessageSquare,
+        label: 'Témoignages Électricité',
+        color: 'text-amber-400',
+        tags: ['temoignages', 'avis', 'clients', 'notes', 'electricite'],
+        factory: () => <ElectricTestimonialsBlock />,
       },
       {
         icon: ClipboardCheck,

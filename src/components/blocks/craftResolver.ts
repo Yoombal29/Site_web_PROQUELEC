@@ -158,7 +158,15 @@ import {
 import { NavMenuBlock, MenuItemBlock, MegaMenuContainerBlock } from './MegaMenuBlock';
 import { OffCanvasPanelBlock, OffCanvasToggleBlock } from './OffCanvasBlock';
 import { HeaderBuilderBlock, FooterBuilderBlock } from './HeaderFooterBlocks';
-import { ElectricHeroBlock, ElectricServicesBlock, ElectricContactBlock } from './SectorBlocks';
+import {
+  ElectricHeroBlock,
+  ElectricServicesBlock,
+  ElectricContactBlock,
+  ElectricComplianceBlock,
+  ElectricProjectsBlock,
+  ElectricPricingBlock,
+  ElectricTestimonialsBlock,
+} from './SectorBlocks';
 import { TemplateErrorBoundary } from '../god-builder/builderTemplates';
 
 /**
@@ -335,6 +343,10 @@ export const CRAFT_RESOLVER = {
   ElectricHeroBlock,
   ElectricServicesBlock,
   ElectricContactBlock,
+  ElectricComplianceBlock,
+  ElectricProjectsBlock,
+  ElectricPricingBlock,
+  ElectricTestimonialsBlock,
 
   // Legacy / homepage-specific aliases
   cardBlock: CardBlock,
