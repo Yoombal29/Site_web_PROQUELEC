@@ -392,9 +392,16 @@ const DynamicPageComponent: React.FC = () => {
     ? {
         '--theme-primary-color': themeConfig.primaryColor || '#2563eb',
         '--theme-secondary-color': themeConfig.secondaryColor || '#4f46e5',
+        '--theme-accent-color': themeConfig.accentColor || '#f59e0b',
+        '--theme-surface-color': themeConfig.surfaceColor || '#ffffff',
+        '--theme-text-color': themeConfig.textColor || '#0f172a',
         '--theme-font-family': themeConfig.fontFamily || 'Inter, sans-serif',
         '--theme-border-radius': themeConfig.borderRadius || '8px',
         '--theme-spacing-scale': themeConfig.spacingScale || '1',
+        '--theme-mode': themeConfig.mode === 'dark' ? 'dark' : 'light',
+        ...(themeConfig.surfaceColor ? { backgroundColor: themeConfig.surfaceColor } : {}),
+        ...(themeConfig.textColor ? { color: themeConfig.textColor } : {}),
+        ...(themeConfig.fontFamily ? { fontFamily: themeConfig.fontFamily } : {}),
       }
     : {};
 
@@ -525,15 +532,27 @@ const DynamicPageComponent: React.FC = () => {
       )}
 
       {(page as any).immutable === true && (page as any).design_options?.page_type === 'hybrid' ? (
-        <main className="flex-grow" style={themeVars as any}>
+        <main
+          className="flex-grow"
+          style={themeVars as any}
+          data-theme-mode={themeConfig?.mode === 'dark' ? 'dark' : 'light'}
+        >
           {renderPageContent()}
         </main>
       ) : (page as any).immutable === true ? (
-        <main className="flex-grow" style={themeVars as any}>
+        <main
+          className="flex-grow"
+          style={themeVars as any}
+          data-theme-mode={themeConfig?.mode === 'dark' ? 'dark' : 'light'}
+        >
           {renderPageContent()}
         </main>
       ) : (
-        <main className="flex-grow" style={themeVars as any}>
+        <main
+          className="flex-grow"
+          style={themeVars as any}
+          data-theme-mode={themeConfig?.mode === 'dark' ? 'dark' : 'light'}
+        >
           {renderPageContent()}
         </main>
       )}

@@ -82,6 +82,8 @@ export interface UniversalStylesProps {
   hoverGlowColor?: string;
   filterEffect?: ResponsiveProp<string>;
   filterIntensity?: ResponsiveProp<number>;
+  pressEffect?: ResponsiveProp<string>;
+  pressIntensity?: ResponsiveProp<number>;
 }
 
 /**
@@ -202,6 +204,8 @@ export const getUniversalStyles = (props: UniversalStylesProps) => {
   const hoverEasing = getValue<string>(props.hoverEasing, 'ease-out');
   const filterEffect = getValue<string>(props.filterEffect, 'none');
   const filterIntensity = getNumberValue(props.filterIntensity, 100);
+  const pressEffect = getValue<string>(props.pressEffect, 'none');
+  const pressIntensity = getNumberValue(props.pressIntensity, 4);
 
   if (hoverEffect && hoverEffect !== 'none') {
     style['--hover-duration'] = `${hoverDuration}ms`;
@@ -218,6 +222,13 @@ export const getUniversalStyles = (props: UniversalStylesProps) => {
     const percent = `${Math.max(0, filterIntensity)}%`;
     style['--filter-amount'] = percent;
     style['--filter-blur'] = `${Math.max(0, filterIntensity / 25)}px`;
+  }
+
+  // Micro-interaction au clic / pression
+  if (pressEffect && pressEffect !== 'none') {
+    const safeIntensity = Math.min(Math.max(pressIntensity, 1), 20);
+    style['--press-scale'] = `${1 - safeIntensity / 100}`;
+    style['--press-duration'] = '120ms';
   }
 
   // 4. CSS personnalisé (inline parse)
@@ -282,6 +293,7 @@ export const getUniversalStyles = (props: UniversalStylesProps) => {
   const effectClasses = [];
   if (hoverEffect && hoverEffect !== 'none') effectClasses.push(`effect-hover-${hoverEffect}`);
   if (filterEffect && filterEffect !== 'none') effectClasses.push(`effect-filter-${filterEffect}`);
+  if (pressEffect && pressEffect !== 'none') effectClasses.push(`effect-press-${pressEffect}`);
 
   return {
     style,

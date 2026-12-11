@@ -18,7 +18,11 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { useGodEditor, type PageDataState } from './GodEditorContext';
-import { useBuilderThemeStore } from '@/stores/builder-theme.store';
+import {
+  useBuilderThemeStore,
+  THEME_PRESETS,
+  resolveThemeMode,
+} from '@/stores/builder-theme.store';
 import { useBuilderUiStore } from '@/stores/builder-ui.store';
 import { useFontsStore } from '@/stores/fonts.store';
 import { toast } from 'sonner';
@@ -27,6 +31,7 @@ import {
   BUILDER_ANIMATION_EASING_OPTIONS,
   BUILDER_FILTER_EFFECT_OPTIONS,
   BUILDER_HOVER_EFFECT_OPTIONS,
+  BUILDER_PRESS_EFFECT_OPTIONS,
   getAnimationPresetOptions,
 } from '@/components/blocks/animationPresets';
 
@@ -1095,6 +1100,43 @@ const AdvancedPanel = React.memo(({ nodeProps, setProp }: { nodeProps: Record<st
     </div>
     <div>
       <label className="block text-[10px] text-slate-500 mb-1.5 uppercase tracking-wider">
+        Effet au clic
+      </label>
+      <select
+        value={String(nodeProps.pressEffect ?? 'none')}
+        onChange={(e) =>
+          setProp((p: Record<string, unknown>) => {
+            p.pressEffect = e.target.value;
+          })
+        }
+        className="w-full bg-[#151521] border border-[#252538] text-slate-200 rounded px-2 py-1.5 text-sm focus:outline-none focus:border-indigo-500"
+      >
+        {BUILDER_PRESS_EFFECT_OPTIONS.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </div>
+    <div>
+      <label className="block text-[10px] text-slate-500 mb-1.5 uppercase tracking-wider">
+        Intensité du clic ({String(nodeProps.pressIntensity ?? 4)}%)
+      </label>
+      <input
+        type="range"
+        min={1}
+        max={15}
+        value={Number(nodeProps.pressIntensity ?? 4)}
+        onChange={(e) =>
+          setProp((p: Record<string, unknown>) => {
+            p.pressIntensity = parseInt(e.target.value);
+          })
+        }
+        className="w-full accent-indigo-500"
+      />
+    </div>
+    <div>
+      <label className="block text-[10px] text-slate-500 mb-1.5 uppercase tracking-wider">
         Z-index
       </label>
       <input
@@ -1252,7 +1294,8 @@ const PageMetaPanel = React.memo(() => {
 // THEME CONFIGURATION PANEL
 // ─────────────────────────────────────────────────────────
 const ThemeConfigPanel = React.memo(() => {
-  const { themeConfig, setThemeConfig } = useBuilderThemeStore();
+  const { themeConfig, setThemeConfig, applyPreset, toggleMode } = useBuilderThemeStore();
+  const mode = resolveThemeMode(themeConfig);
 
   const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
     <div className="space-y-1.5">
@@ -1276,6 +1319,63 @@ const ThemeConfigPanel = React.memo(() => {
           Configurez les tokens de design appliqués à toute la page.
         </span>
       </div>
+
+      <Row label="Mode d'affichage">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              if (mode !== 'light') toggleMode();
+            }}
+            className={`flex-1 rounded px-2 py-1.5 text-xs font-semibold border transition ${
+              mode === 'light'
+                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                : 'bg-[#151521] text-slate-400 border-[#252538] hover:text-white'
+            }`}
+          >
+            ☀️ Clair
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (mode !== 'dark') toggleMode();
+            }}
+            className={`flex-1 rounded px-2 py-1.5 text-xs font-semibold border transition ${
+              mode === 'dark'
+                ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
+                : 'bg-[#151521] text-slate-400 border-[#252538] hover:text-white'
+            }`}
+          >
+            🌙 Sombre
+          </button>
+        </div>
+      </Row>
+
+      <Row label="Palettes rapides">
+        <div className="grid grid-cols-2 gap-1.5">
+          {THEME_PRESETS.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => applyPreset(preset.id)}
+              className="flex items-center gap-2 rounded border border-[#252538] bg-[#151521] px-2 py-1.5 text-[10px] font-semibold text-slate-300 hover:border-indigo-500/50 hover:text-white transition"
+              title={`Appliquer la palette ${preset.label}`}
+            >
+              <span className="flex shrink-0 gap-0.5">
+                <span
+                  className="h-3 w-3 rounded-full border border-black/20"
+                  style={{ backgroundColor: preset.colors.primaryColor }}
+                />
+                <span
+                  className="h-3 w-3 rounded-full border border-black/20"
+                  style={{ backgroundColor: preset.colors.accentColor }}
+                />
+              </span>
+              <span className="truncate">{preset.label}</span>
+            </button>
+          ))}
+        </div>
+      </Row>
 
       <Row label="Couleur Primaire">
         <div className="flex gap-2 items-center">
@@ -1306,6 +1406,57 @@ const ThemeConfigPanel = React.memo(() => {
             type="text"
             value={themeConfig.secondaryColor || '#4f46e5'}
             onChange={(e) => setThemeConfig({ secondaryColor: e.target.value })}
+            className={`${inputCls} font-mono text-xs`}
+          />
+        </div>
+      </Row>
+
+      <Row label="Couleur d'Accent">
+        <div className="flex gap-2 items-center">
+          <input
+            type="color"
+            value={themeConfig.accentColor || '#f59e0b'}
+            onChange={(e) => setThemeConfig({ accentColor: e.target.value })}
+            className="w-10 h-8 rounded cursor-pointer bg-transparent border-0 shrink-0"
+          />
+          <input
+            type="text"
+            value={themeConfig.accentColor || '#f59e0b'}
+            onChange={(e) => setThemeConfig({ accentColor: e.target.value })}
+            className={`${inputCls} font-mono text-xs`}
+          />
+        </div>
+      </Row>
+
+      <Row label="Fond de page">
+        <div className="flex gap-2 items-center">
+          <input
+            type="color"
+            value={themeConfig.surfaceColor || '#ffffff'}
+            onChange={(e) => setThemeConfig({ surfaceColor: e.target.value })}
+            className="w-10 h-8 rounded cursor-pointer bg-transparent border-0 shrink-0"
+          />
+          <input
+            type="text"
+            value={themeConfig.surfaceColor || '#ffffff'}
+            onChange={(e) => setThemeConfig({ surfaceColor: e.target.value })}
+            className={`${inputCls} font-mono text-xs`}
+          />
+        </div>
+      </Row>
+
+      <Row label="Couleur du Texte">
+        <div className="flex gap-2 items-center">
+          <input
+            type="color"
+            value={themeConfig.textColor || '#0f172a'}
+            onChange={(e) => setThemeConfig({ textColor: e.target.value })}
+            className="w-10 h-8 rounded cursor-pointer bg-transparent border-0 shrink-0"
+          />
+          <input
+            type="text"
+            value={themeConfig.textColor || '#0f172a'}
+            onChange={(e) => setThemeConfig({ textColor: e.target.value })}
             className={`${inputCls} font-mono text-xs`}
           />
         </div>

@@ -68,6 +68,13 @@ export const BUILDER_HOVER_EFFECT_OPTIONS = [
   { value: 'saturate', label: 'Saturation' },
 ];
 
+export const BUILDER_PRESS_EFFECT_OPTIONS = [
+  { value: 'none', label: 'Aucun' },
+  { value: 'scale', label: 'Rétrécir au clic' },
+  { value: 'shrink', label: 'Enfoncement' },
+  { value: 'bounce', label: 'Rebond au clic' },
+];
+
 export const BUILDER_FILTER_EFFECT_OPTIONS = [
   { value: 'none', label: 'Aucun' },
   { value: 'grayscale', label: 'Noir et blanc' },

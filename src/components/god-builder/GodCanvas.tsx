@@ -25,6 +25,7 @@ import {
 import { toast } from 'sonner';
 import { BuilderErrorBoundary } from './BuilderErrorBoundary';
 import { useBuilderUiStore } from '@/stores/builder-ui.store';
+import { useBuilderThemeStore } from '@/stores/builder-theme.store';
 import { useGlobalBlocksStore } from '@/stores/global-blocks.store';
 import { useAnimateOnScroll } from '@/hooks/useAnimateOnScroll';
 import { cloneNodeTreeWithNewIds } from './cloneNodeTree.ts';
@@ -407,10 +408,91 @@ export const GodCanvas = () => {
 
   const { initialStructure, markCanvasHydrated } = useGodEditor();
   const { setHoveredNodeId, hoveredNodeId } = useBuilderUiStore();
+  const themeConfig = useBuilderThemeStore((state) => state.themeConfig);
 
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const dragResetTimerRef = useRef<number | null>(null);
   useAnimateOnScroll(canvasRef, { threshold: 0.1, once: true });
+
+  // ── Gestes tactiles (pinch-zoom + swipe deux doigts) ──
+  const touchGestureRef = useRef<{
+    startDistance: number;
+    baseZoom: number;
+    pinched: boolean;
+    startX: number;
+    startY: number;
+    movedX: number;
+    movedY: number;
+  } | null>(null);
+
+  const handleTouchStart = useCallback((event: React.TouchEvent) => {
+    if (event.touches.length < 2) {
+      touchGestureRef.current = null;
+      return;
+    }
+    const [first, second] = [event.touches[0], event.touches[1]];
+    const midX = (first.clientX + second.clientX) / 2;
+    const midY = (first.clientY + second.clientY) / 2;
+    touchGestureRef.current = {
+      startDistance: Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY),
+      baseZoom: zoom,
+      pinched: false,
+      startX: midX,
+      startY: midY,
+      movedX: 0,
+      movedY: 0,
+    };
+  }, [zoom]);
+
+  const handleTouchMove = useCallback((event: React.TouchEvent) => {
+    const gesture = touchGestureRef.current;
+    if (!gesture || event.touches.length < 2) return;
+    const [first, second] = [event.touches[0], event.touches[1]];
+    const midX = (first.clientX + second.clientX) / 2;
+    const midY = (first.clientY + second.clientY) / 2;
+    gesture.movedX = midX - gesture.startX;
+    gesture.movedY = midY - gesture.startY;
+
+    const distance = Math.hypot(
+      first.clientX - second.clientX,
+      first.clientY - second.clientY,
+    );
+    if (gesture.startDistance <= 0) return;
+
+    const ratio = distance / gesture.startDistance;
+    if (Math.abs(ratio - 1) > 0.12) {
+      gesture.pinched = true;
+      const nextZoom = Math.round((gesture.baseZoom * ratio) / 25) * 25;
+      const clamped = Math.max(50, Math.min(150, nextZoom));
+      setZoom((current) => (current === clamped ? current : clamped));
+    }
+  }, []);
+
+  const handleTouchEnd = useCallback(
+    (event: React.TouchEvent) => {
+      const gesture = touchGestureRef.current;
+      if (!gesture) return;
+      if (event.touches.length > 0) return;
+
+      // Swipe horizontal à deux doigts : change de viewport.
+      if (!gesture.pinched && Math.abs(gesture.movedX) > 110 && Math.abs(gesture.movedY) < 80) {
+        const order: BuilderDevice[] = ['mobile', 'tablet', 'desktop'];
+        const currentIndex = order.indexOf(device);
+        const nextIndex =
+          gesture.movedX > 0
+            ? Math.min(order.length - 1, currentIndex + 1)
+            : Math.max(0, currentIndex - 1);
+        if (nextIndex !== currentIndex) {
+          const nextDevice = order[nextIndex];
+          setDevice(nextDevice);
+          window.dispatchEvent(new CustomEvent('god-viewport-change', { detail: nextDevice }));
+        }
+      }
+
+      touchGestureRef.current = null;
+    },
+    [device],
+  );
 
   useEffect(() => {
     if (!initialStructure) return;
@@ -941,6 +1023,17 @@ export const GodCanvas = () => {
             >
               📲
             </button>
+            <button
+              onClick={() => {
+                setDevice('mobile');
+                setZoom(75);
+                window.dispatchEvent(new CustomEvent('god-viewport-change', { detail: 'mobile' }));
+              }}
+              className="px-2 py-1 rounded text-[10px] font-bold transition bg-gradient-to-r from-emerald-600/30 to-teal-600/30 text-emerald-300 border border-emerald-500/30 hover:from-emerald-600/50 hover:to-teal-600/50"
+              title="Mode mobile-first : éditeur compact, zoom 75%"
+            >
+              Mobile-first
+            </button>
           </div>
 
           {/* Custom width input */}
@@ -1004,9 +1097,13 @@ export const GodCanvas = () => {
       {/* Canvas area */}
       <div
         className="flex-1 p-6 flex justify-center min-h-full relative"
+        style={{ touchAction: 'pan-y' }}
         onContextMenu={handleContextMenu}
         onMouseMove={handleMouseMove}
         onMouseLeave={() => setHoveredNodeId(null)}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
         onDragEnter={markCanvasDragActive}
         onDragOver={markCanvasDragActive}
         onDragLeave={scheduleCanvasDragReset}
@@ -1016,7 +1113,13 @@ export const GodCanvas = () => {
           <div
             ref={canvasRef}
             data-builder-canvas
+            data-theme-mode={themeConfig.mode === 'dark' ? 'dark' : 'light'}
             data-builder-drag-active={isCanvasDragActive ? 'true' : 'false'}
+            style={{
+              backgroundColor: themeConfig.surfaceColor || '#ffffff',
+              color: themeConfig.textColor || '#0f172a',
+              fontFamily: themeConfig.fontFamily || undefined,
+            }}
             className={`relative bg-white shadow-2xl shadow-black/40 transition-all duration-300 ease-out build-canvas-wrapper ${ZOOM_CLASS_MAP[zoom] ?? ''} ${isEnabled ? 'builder-canvas-enabled' : 'builder-canvas-disabled'} ${isCanvasDragActive ? 'builder-canvas-dragging' : ''}`}
           >
             <BuilderErrorBoundary>
