@@ -27,7 +27,7 @@ Ce référentiel vise à garantir la qualité, la sécurité et la conformité d
 
 ### Calculateur de Chute de Tension PROQUELEC
 
-PROQUELEC met à disposition un calculateur de chute de tension avancé, entièrement conforme aux normes NS 01-001 / NFC 15-100, pour garantir des installations électriques sûres et optimisées.
+PROQUELEC met à disposition un calculateur de chute de tension avancé, entièrement conforme aux normes NS 01-001 et NFC 15-100, pour garantir des installations électriques sûres et optimisées.
 
 #### Fonctionnalités Principales
 
@@ -39,7 +39,7 @@ PROQUELEC met à disposition un calculateur de chute de tension avancé, entièr
 
 #### Conformité Normative
 
-- Respect strict des articles 523, 524 et 525 de NS 01-001 / NFC 15-100
+- Respect strict des articles 523, 524 et 525 de NS 01-001 et NFC 15-100
 - Tables de résistivité avec correction automatique selon la température
 - Facteurs de correction thermique complets selon les modes de pose
 - Validation des sections normalisées selon NF EN 60228

@@ -268,7 +268,7 @@ const PROVIDER_HELP: Record<string, { steps: string[]; link?: string }> = {
   paytech: {
     steps: [
       'Inscrivez-vous sur https://paytech.sn',
-      'Activez votre compte marchand (documents requis : CNI, NINEA, RCCM)',
+      'Activez votre compte marchand (documents requis : CNI, RCCM)',
       'Depuis le dashboard, allez dans "API" → "Mes Clés"',
       'Copiez la clé API et la clé secrète',
       "Configurez l'IPN URL : https://votresite.com/api/webhooks/paytech",

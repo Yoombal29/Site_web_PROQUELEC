@@ -174,6 +174,7 @@ export default function EarthResistanceChecker() {
             <li>Un différentiel 30 mA assure une protection complémentaire renforcée des personnes</li>
             <li>Dans les circuits concernés, le déclenchement 30 mA doit être vérifié selon les règles NS 01-001</li>
             <li>Le test avec un Telluromètre valide l'efficacité réelle de la protection</li>
+            <li>La vérification de conformité de la prise de terre est obligatoire dans le schéma TT</li>
           </ul>
         </div>
       </div>

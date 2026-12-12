@@ -287,7 +287,7 @@ export function ReportExport({ messages, calculationResults }: ReportExportProps
     </div>
     
     <h2 style="font-size: 20px; margin-bottom: 8px;">${reportData.reportType === "inspection" ? "Rapport de Contrôle Technique" : reportData.reportType === "calculation" ? "Note de Calcul" : "Rapport d'Analyse"}</h2>
-    <p style="color: #64748b; font-size: 12px; margin-bottom: 20px;">Conformité NS 01-001 / IEC 60364</p>
+    <p style="color: #64748b; font-size: 12px; margin-bottom: 20px;">Conformité NS 01-001 (IEC 60364)</p>
     
     <div class="status-badge ${overallStatus === 'CONFORME' ? 'status-conforme' : overallStatus === 'AVEC RÉSERVES' ? 'status-reserves' : 'status-non-conforme'}">
       ${statusIcon} STATUT GLOBAL: ${overallStatus}

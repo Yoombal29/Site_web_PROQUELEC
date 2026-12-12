@@ -1,6 +1,6 @@
 /**
  * electricalSymbols.ts
- * Catalogue des symboles électriques disponibles (NS 01-001 / IEC 60617).
+ * Catalogue des symboles électriques disponibles (NS 01-001, IEC 60617).
  * Retourne null si aucun symbole SVG personnalisé n'est disponible pour ce type
  * (dans ce cas, DraggableShape affiche une icône générique).
  */

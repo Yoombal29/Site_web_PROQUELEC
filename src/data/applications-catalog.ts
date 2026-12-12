@@ -236,7 +236,7 @@ export const premiumApps: ProquelecApp[] = [
     icon: Calculator,
     category: 'premium',
     status: 'active',
-    norme: 'NS 01-001 / Titre 5',
+    norme: 'NS 01-001',
     group: 'Électriciens',
     route: '/outils', // Existe déjà
   },
@@ -547,7 +547,7 @@ export const premiumApps: ProquelecApp[] = [
     icon: MessageSquare,
     category: 'premium',
     status: 'active',
-    norme: 'NS 01-001 / NF C18-510 / NF C15-100',
+    norme: 'NS 01-001',
     group: 'IA & Outils',
     route: '/expert-lab/chat',
   },

@@ -190263,7 +190263,7 @@ C
 © Proquelec
 
 Siège social : Immeuble Coumba Castel, 12 rue Saint-Michel, 4e étage
-BP : 32 037 Dakar - Tél. : (+221) 33 848 68 55 - NINEA 0191403 0B9
+BP : 32 037 Dakar - Tél. : (+221) 33 848 68 55 - Identifiant 0191403 0B9
 Site Web: www.proquelec.sn - Email: proquelec@proquelec.sn
 
 5
@@ -191027,7 +191027,7 @@ s’intégrer dans leurs programmes.
 
 Siège Social : immeuble Coumba Castel, 12 rue Saint Michel, 4
 e
-étage -BP : 32 037 Dakar -  : (+221) 823 52 17 / 76 644 76 01 - Fax : (221) 848 68 55 - NINEA 0191403 0B9
+étage -BP : 32 037 Dakar -  : (+221) 823 52 17 / 76 644 76 01 - Fax : (221) 848 68 55 - Identifiant 0191403 0B9
 
 ---
 

@@ -277,7 +277,7 @@ const PAGES = {
       <p class="text-slate-400 mb-4 leading-relaxed">PROQUELEC est une association à but non lucratif régie par la loi sénégalaise n° 68-08, reconnue d'utilité publique. Ce statut lui confère une légitimité nationale pour agir en faveur de la sécurité électrique.</p>
       <p class="text-slate-400 mb-8 leading-relaxed">L'association regroupe distributeurs, installateurs, bureaux d'études, contrôleurs techniques et représentants du secteur sous une gouvernance partagée.</p>
       <div class="p-5 rounded-xl border" style="border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.08)">
-        <p class="text-sm font-medium" style="color:#fbbf24">🏅 NINEA : 0191403 089 — Siège : Immeuble Coumba Castel, 12 rue Saint-Michel, 4ᵉ étage, Dakar.</p>
+        <p class="text-sm font-medium" style="color:#fbbf24">🏅 Identifiant : 0191403 0B9 — Siège : Immeuble Coumba Castel, 12 rue Saint-Michel, 4ᵉ étage, Dakar.</p>
       </div>
     </div>
     <div class="sr-right">
@@ -1163,7 +1163,7 @@ const PAGES = {
       <ul class="space-y-3">
         <li class="flex items-start gap-3 text-sm text-slate-600"><span class="font-bold text-slate-900 min-w-40">Raison sociale :</span>PROQUELEC — Promotion de la Qualité des Installations Électriques</li>
         <li class="flex items-start gap-3 text-sm text-slate-600"><span class="font-bold text-slate-900 min-w-40">Forme juridique :</span>Association à but non lucratif — Loi sénégalaise n° 68-08</li>
-        <li class="flex items-start gap-3 text-sm text-slate-600"><span class="font-bold text-slate-900 min-w-40">NINEA :</span>0191403 089</li>
+        <li class="flex items-start gap-3 text-sm text-slate-600"><span class="font-bold text-slate-900 min-w-40">Identifiant :</span>0191403 0B9</li>
         <li class="flex items-start gap-3 text-sm text-slate-600"><span class="font-bold text-slate-900 min-w-40">Siège social :</span>Immeuble Coumba Castel, 12 rue Saint-Michel, 4ᵉ étage, Dakar, Sénégal</li>
         <li class="flex items-start gap-3 text-sm text-slate-600"><span class="font-bold text-slate-900 min-w-40">Téléphone :</span>+221 33 848 68 55</li>
         <li class="flex items-start gap-3 text-sm text-slate-600"><span class="font-bold text-slate-900 min-w-40">Email :</span>proquelec@proquelec.sn</li>

@@ -237,7 +237,7 @@ const PAGES_CONTENT = {
           <h2>Reconnu par l'État sénégalais</h2>
           <p>PROQUELEC est une association à but non lucratif régie par la loi sénégalaise n° 68-08, reconnue d'utilité publique. Ce statut lui confère une légitimité nationale pour agir en faveur de la sécurité électrique.</p>
           <p>L'association regroupe des distributeurs, installateurs, bureaux d'études, contrôleurs techniques et représentants du secteur sous une gouvernance partagée et transparente.</p>
-          <div class="pq-highlight"><p>🏅 Numéro NINEA : 0191403 089 — Siège : Immeuble Coumba Castel, 12 rue Saint-Michel, 4ᵉ étage, Dakar.</p></div>
+          <div class="pq-highlight"><p>🏅 Numéro : 0191403 0B9 — Siège : Immeuble Coumba Castel, 12 rue Saint-Michel, 4ᵉ étage, Dakar.</p></div>
         </div>
         <div class="pq-visual">
           <div class="pq-visual-icon">⚖️</div>
@@ -1010,7 +1010,7 @@ const PAGES_CONTENT = {
           <ul class="pq-list">
             <li><strong>Raison sociale :</strong> PROQUELEC — Promotion de la Qualité des Installations Électriques</li>
             <li><strong>Forme juridique :</strong> Association à but non lucratif — Loi sénégalaise n° 68-08</li>
-            <li><strong>NINEA :</strong> 0191403 089</li>
+            <li><strong>Identifiant :</strong> 0191403 0B9</li>
             <li><strong>Siège social :</strong> Immeuble Coumba Castel, 12 rue Saint-Michel, 4ᵉ étage, Dakar, Sénégal</li>
             <li><strong>Téléphone :</strong> +221 33 848 68 55</li>
             <li><strong>Email :</strong> proquelec@proquelec.sn</li>

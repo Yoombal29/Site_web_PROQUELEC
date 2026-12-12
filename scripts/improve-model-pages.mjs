@@ -215,7 +215,7 @@ const pages = [
       ['+221 33 848 68 55', 'Standard'],
       ['24h', 'Accus&eacute; cible'],
       ['Dakar', 'Si&egrave;ge'],
-      ['NINEA', '0191403 089'],
+      ['0191403 0B9', 'Identifiant'],
     ],
     sectionTitle: 'Qualifier avant de r&eacute;pondre',
     sectionIntro:
@@ -603,7 +603,7 @@ const pages = [
     secondary: ['Retour accueil', '/'],
     metrics: [
       ['Loi 68-08', 'Statut'],
-      ['0191403 089', 'NINEA'],
+      ['0191403 0B9', 'Identifiant'],
       ['32 037', 'BP Dakar'],
       ['+221 33 848 68 55', 'T&eacute;l&eacute;phone'],
     ],
@@ -624,7 +624,7 @@ const pages = [
     ],
     checklist: [
       'Statut juridique et loi applicable.',
-      'NINEA, BP, adresse, email et t&eacute;l&eacute;phone.',
+      'Identifiant : 0191403 0B9, BP, adresse, email et t&eacute;l&eacute;phone.',
       'R&egrave;gles de propri&eacute;t&eacute; intellectuelle.',
       'Politique de donn&eacute;es et cookies si activ&eacute;s.',
     ],
