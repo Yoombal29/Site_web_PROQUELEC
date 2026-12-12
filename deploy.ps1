@@ -497,7 +497,7 @@ else {
 }
 
 Invoke-Checked "[8/8] Recreation du conteneur Docker" {
-    Invoke-Remote "cd $REMOTE_PATH && test -f .env || { echo '.env introuvable'; exit 1; }; docker stop $DockerApp >/dev/null 2>&1 || true; docker rm $DockerApp >/dev/null 2>&1 || true; docker run -d --name $DockerApp --restart unless-stopped --network $DockerNetwork -p 127.0.0.1:$AppPort:$AppPort --env-file .env -e NODE_ENV=production -e PORT=$AppPort $DockerImage"
+    Invoke-Remote "cd $REMOTE_PATH && test -f .env || { echo '.env introuvable'; exit 1; }; docker stop $DockerApp >/dev/null 2>&1 || true; docker rm $DockerApp >/dev/null 2>&1 || true; docker run -d --name $DockerApp --restart unless-stopped --network $DockerNetwork -p 127.0.0.1:${AppPort}:${AppPort} --env-file .env -e NODE_ENV=production -e PORT=$AppPort $DockerImage"
 }
 
 # RAG: Regenerer le cache des embeddings sur le VPS.
