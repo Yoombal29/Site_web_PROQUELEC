@@ -91,7 +91,7 @@ const PAGE_ALIASES: Record<string, string> = {
   'formations/artisans': 'formations',
   'portal/dashboard': 'dashboard',
   'portal/formations': 'formations',
-  blog: 'actualites-evenements',
+  // Le slug `blog` est rendu par la page CMS Blog + bloc LatestNews.
 };
 
 const SPECIAL_FALLBACK_PAGES: Record<string, ComponentType> = {

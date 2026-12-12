@@ -23,6 +23,7 @@ import {
 
 "@/components/ui/dialog";
 import BlogPostForm from './BlogPostForm';
+import AdminCategoryPanel from './AdminCategoryPanel';
 import {
   Pagination,
   PaginationContent,
@@ -180,6 +181,10 @@ export default function AdminBlogPanel() {
           </div>
         }
       </div>
+
+      <section className="mt-10 pt-8 border-t border-border">
+        <AdminCategoryPanel />
+      </section>
     </div>);
 
 }
