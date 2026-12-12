@@ -154,7 +154,6 @@ export const menuItems: MenuItem[] = [
     icon: PenTool,
     category: 'cms',
     roles: ['superadmin', 'admin', 'secondary_admin'],
-    permission: 'admin.settings',
   },
   {
     id: 'media',
