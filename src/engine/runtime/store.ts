@@ -69,7 +69,7 @@ export const useRuntimeStore = create<RuntimeState>((set, get) => ({
 
   load: async () => {
     try {
-      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3010';
+      const apiUrl = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
       const res = await fetch(`${apiUrl}/api/health`);
       const data = await res.json();
 
