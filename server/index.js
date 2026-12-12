@@ -427,6 +427,9 @@ mountObservatoireRoutes(app, pool);
 const { mountGenericCrudRoutes } = require('./routes/inline/generic-crud');
 mountGenericCrudRoutes(app, pool);
 
+const { mountBlogRoutes } = require('./routes/inline/blog-posts');
+mountBlogRoutes(app, pool);
+
 // Admin Features (settings, theme, homepage, partners, subscriptions, etc.)
 const { mountAdminFeaturesRoutes } = require('./routes/inline/admin-features');
 mountAdminFeaturesRoutes(app, pool);
