@@ -111,7 +111,15 @@ function mountBlogRoutes(app, pool) {
       if (!title) return badRequest(res, 'Le titre est requis.');
       if (!slug) return badRequest(res, 'Le slug est requis.');
       if (body.content !== null && body.content !== undefined && typeof body.content !== 'string') {
-        return badRequest(res, 'Le contenu doit être du texte.');
+        return badRequest(res, 'Le contenu doit être une chaîne de texte.');
+      }
+
+      if (body.content && body.content !== '') {
+        try {
+          JSON.parse(body.content);
+        } catch (parseError) {
+          return badRequest(res, 'Le contenu doit être une chaîne de texte JSON valide.');
+        }
       }
 
       const categoryId = normalizeCategoryId(body.category_id);
@@ -154,7 +162,15 @@ function mountBlogRoutes(app, pool) {
       if (!title) return badRequest(res, 'Le titre est requis.');
       if (!slug) return badRequest(res, 'Le slug est requis.');
       if (body.content !== undefined && body.content !== null && typeof body.content !== 'string') {
-        return badRequest(res, 'Le contenu doit être du texte.');
+        return badRequest(res, 'Le contenu doit être une chaîne de texte.');
+      }
+
+      if (body.content !== undefined && body.content !== null && body.content !== '') {
+        try {
+          JSON.parse(body.content);
+        } catch (parseError) {
+          return badRequest(res, 'Le contenu doit être une chaîne de texte JSON valide.');
+        }
       }
 
       const categoryId =

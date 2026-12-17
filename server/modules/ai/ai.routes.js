@@ -1,9 +1,9 @@
-import { Router } from 'express';
+import express from 'express';
 import { authenticateToken, requireAdmin } from '../../core/middleware.js';
 import { masterRoute, masterStatusRoute } from './master.agent.js';
 import ragService from './rag.service.js';
 
-const router = Router();
+const router = express.Router();
 
 // Routes IA existantes
 router.post('/ai/chat', masterRoute);

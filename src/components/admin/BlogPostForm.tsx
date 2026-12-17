@@ -24,7 +24,17 @@ const formSchema = z.object({
   slug: z.string().min(3, { message: "Le slug doit faire au moins 3 caractères." }).regex(/^[a-z0-9-]+$/, { message: "Le slug ne peut contenir que des minuscules, chiffres et tirets." }),
   excerpt: z.string().max(300, { message: "L'extrait ne doit pas dépasser 300 caractères." }).optional().nullable(),
   cover_image_url: z.string().url({ message: "Veuillez entrer une URL valide." }).optional().nullable(),
-  content: z.string().min(10, { message: "Le contenu est trop court." }),
+  content: z.string().min(10, { message: "Le contenu est trop court." }).refine(
+    (val) => {
+      try {
+        JSON.parse(val);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    { message: "Contenu invalide, attendu une chaîne JSON valide." }
+  ),
   published_at: z.date().optional().nullable(),
   category_id: z.number().optional().nullable()
 });
