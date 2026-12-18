@@ -9,6 +9,8 @@ declare global {
     _paq?: unknown;
     Intercom?: unknown;
     $crisp?: unknown;
+    hj?: unknown;
+    _hjSettings?: unknown;
   }
 }
 
@@ -63,7 +65,35 @@ function loadAnalyticsIntegration(provider: string, config: unknown) {
         }
         window.gtag = gtag;
         gtag('js', new Date());
-        gtag('config', config.measurementId);
+        gtag('config', config.measurementId, {
+          send_page_view: false, // We'll manually track page views for SPAs
+          anonymize_ip: config.anonymizeIp !== false,
+          allow_google_signals: config.allowGoogleSignals !== false,
+        });
+
+        // Enhanced ecommerce setup if needed
+        if (config.enhancedEcommerce) {
+          gtag('require', 'ec');
+        }
+      }
+      break;
+
+    case 'hotjar':
+      if (!window.hj) {
+        window.hj = window.hj || function() {
+          (window.hj.q = window.hj.q || []).push(arguments);
+        };
+        window.hj._ = window.hj._ || {};
+        window.hj._hsp = window.hj._hsp || [];
+        window._hjSettings = {
+          hjid: config.siteId,
+          hjsv: config.version || 6,
+        };
+
+        const script = document.createElement('script');
+        script.async = true;
+        script.src = `https://static.hotjar.com/c/hotjar-${config.siteId}.js?sv=${config.version || 6}`;
+        document.head.appendChild(script);
       }
       break;
 
@@ -214,6 +244,49 @@ export function trackEvent(event: string, properties?: Record<string, unknown>) 
     }
     if (window._paq) {
       window._paq.push(['trackEvent', properties?.category || 'General', event, properties?.name, properties?.value]);
+    }
+    if (window.hj) {
+      window.hj('event', event, properties);
+    }
+  }
+}
+
+// Fonction pour tracker les pages vues (essentiel pour SPA)
+export function trackPageView(pagePath: string, pageTitle?: string) {
+  if (typeof window !== 'undefined') {
+    // GA4
+    if (window.gtag) {
+      window.gtag('event', 'page_view', {
+        page_path: pagePath,
+        page_title: pageTitle || document.title,
+        page_location: window.location.href,
+      });
+    }
+    // Matomo
+    if (window._paq) {
+      window._paq.push(['setCustomUrl', pagePath]);
+      window._paq.push(['setDocumentTitle', pageTitle || document.title]);
+      window._paq.push(['trackPageView']);
+    }
+    // Hotjar
+    if (window.hj) {
+      window.hj('stateChange', pagePath);
+    }
+  }
+}
+
+// Fonction pour identifier l'utilisateur (GA4 User ID, Hotjar User Attributes)
+export function identifyUser(userId: string, traits?: Record<string, unknown>) {
+  if (typeof window !== 'undefined') {
+    if (window.gtag) {
+      window.gtag('config', 'GA_MEASUREMENT_ID', { user_id: userId });
+      window.gtag('set', 'user_id', userId);
+      if (traits) {
+        window.gtag('set', 'user_properties', traits);
+      }
+    }
+    if (window.hj) {
+      window.hj('identify', userId, traits);
     }
   }
 }

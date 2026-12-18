@@ -38,7 +38,49 @@ async function getSummary(req, res) {
     }
 }
 
+async function getAggregatedStats(req, res) {
+    try {
+        const { startDate, endDate } = req.query;
+        const stats = await repo.getAggregatedStats({ startDate, endDate });
+        res.json(stats);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+}
+
+async function getComparisonStats(req, res) {
+    try {
+        const { currentStart, currentEnd, previousStart, previousEnd } = req.query;
+        const stats = await repo.getComparisonStats({ currentStart, currentEnd, previousStart, previousEnd });
+        res.json(stats);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+}
+
+async function getScrollDepthStats(req, res) {
+    try {
+        const { startDate, endDate } = req.query;
+        const stats = await repo.getScrollDepthStats({ startDate, endDate });
+        res.json(stats);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+}
+
+async function getClickHeatmapStats(req, res) {
+    try {
+        const { startDate, endDate, pageUrl } = req.query;
+        const stats = await repo.getClickHeatmapStats({ startDate, endDate, pageUrl });
+        res.json(stats);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+}
+
 module.exports = {
     getPerformanceMetrics, createPerformanceMetric,
-    createAnalyticsEvent, getSummary
+    createAnalyticsEvent, getSummary,
+    getAggregatedStats, getComparisonStats,
+    getScrollDepthStats, getClickHeatmapStats
 };

@@ -201,9 +201,34 @@ app.use('/api/contact-requests', (req, res, next) => {
 
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
+// --- AUDIT MIDDLEWARE ---
+const { auditMiddleware } = require('./middleware/audit');
+app.use(auditMiddleware);
+
+// --- SECURITY MONITOR (cron job) ---
+const { startSecurityMonitor } = require('./lib/security-monitor');
+
 // --- AUTH MIDDLEWARE ---
 const { authenticateToken, requireAdmin, requirePermission } = require('./middleware/auth');
 const JWT_SECRET = process.env.JWT_SECRET || process.env.VITE_JWT_SECRET;
+
+// --- SECURITY MONITOR ---
+startSecurityMonitor();
+
+const { startReportSchedulers } = require('./lib/report-scheduler');
+startReportSchedulers();
+
+// --- RAPPORTS PDF ---
+const pdfReportRouter = require('./routes/inline/pdf-report');
+app.use('/api/reports/pdf', pdfReportRouter);
+
+// --- TABLEAU DE BORD DE TEMPLATES ---
+const reportTemplatesRouter = require('./routes/inline/report-templates');
+app.use('/api/report-templates', reportTemplatesRouter);
+
+// --- OPTIMISEUR DE PERFORMANCE ---
+const { startPerformanceMonitor } = require('./lib/performance-optimizer');
+startPerformanceMonitor();
 
 // --- ERROR HANDLING ---
 const { handleAppError, AppError } = require('./core/errors');
@@ -437,6 +462,10 @@ mountAdminFeaturesRoutes(app, pool);
 // Engine
 const { mountEngineRoutes } = require('./routes/inline/engine');
 mountEngineRoutes(app);
+
+// --- RÉSUMÉ ANALYTICS ---
+const analyticsSummaryRouter = require('./routes/inline/analytics-summary');
+app.use('/api/analytics/summary', analyticsSummaryRouter);
 
 // --- Public Site Settings (used by frontend without auth) ---
 app.get('/api/site-settings', async (req, res) => {
@@ -1210,6 +1239,8 @@ const versionsRouter = require('./routes/versions');
 app.use('/api/versions', versionsRouter);
 const auditRouter = require('./routes/audit');
 app.use('/api/audit', auditRouter);
+const securityRouter = require('./routes/inline/security');
+app.use('/api/security', securityRouter);
 const officeRouter = require('./routes/office');
 app.use('/api/office', officeRouter);
 const academyRouter = require('./routes/academy');

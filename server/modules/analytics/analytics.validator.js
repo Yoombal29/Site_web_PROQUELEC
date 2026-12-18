@@ -17,4 +17,34 @@ const analyticsEventSchema = z.object({
     metadata: z.any().optional(),
 });
 
-module.exports = { performanceMetricSchema, analyticsEventSchema };
+const dateRangeSchema = z.object({
+    startDate: z.string().datetime().optional(),
+    endDate: z.string().datetime().optional(),
+});
+
+const comparisonSchema = z.object({
+    currentStart: z.string().datetime(),
+    currentEnd: z.string().datetime(),
+    previousStart: z.string().datetime(),
+    previousEnd: z.string().datetime(),
+});
+
+const scrollDepthSchema = z.object({
+    startDate: z.string().datetime().optional(),
+    endDate: z.string().datetime().optional(),
+});
+
+const clickHeatmapSchema = z.object({
+    startDate: z.string().datetime().optional(),
+    endDate: z.string().datetime().optional(),
+    pageUrl: z.string().optional(),
+});
+
+module.exports = {
+    performanceMetricSchema,
+    analyticsEventSchema,
+    dateRangeSchema,
+    comparisonSchema,
+    scrollDepthSchema,
+    clickHeatmapSchema
+};
