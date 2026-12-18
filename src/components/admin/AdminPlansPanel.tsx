@@ -15,7 +15,7 @@ import {
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
-import { Plus, Loader2, Crown, CreditCard, Infinity, Zap, Trash2, Edit3 } from 'lucide-react';
+import { Plus, Loader2, Crown, CreditCard, Infinity as InfinityIcon, Zap, Trash2, Edit3 } from 'lucide-react';
 
 interface Plan {
   id: string;
@@ -40,7 +40,7 @@ const MODE_LABELS = {
 const MODE_ICONS = {
   monthly: <CreditCard className="w-4 h-4" />,
   yearly: <Zap className="w-4 h-4" />,
-  lifetime: <Infinity className="w-4 h-4" />,
+  lifetime: <InfinityIcon className="w-4 h-4" />,
   credit: <CreditCard className="w-4 h-4" />,
 };
 

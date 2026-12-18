@@ -77,7 +77,7 @@ const AdminMonitoringPanel: React.FC = () => {
     checkStatus();
     const interval = setInterval(checkStatus, 30000); // Auto-refresh every 30s
     return () => clearInterval(interval);
-  }, []);
+  }, [checkStatus]);
 
   const getIcon = (name: string) => {
     if (name.includes('Cerveau')) return <Brain className="h-5 w-5" />;

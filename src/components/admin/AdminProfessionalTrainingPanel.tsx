@@ -38,13 +38,13 @@ export const AdminProfessionalTrainingPanel: React.FC = () => {
       case 'intermédiaire': return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-400';
       case 'avancé': return 'bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-400';
       case 'expert': return 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-400';
-      default: return 'bg-muted text-muted-foreground';
+      default:
+        return 'bg-muted text-muted-foreground';
     }
   };
 
-  const getRegistrationCount = (trainingId: string) => {
-    return registrations?.filter(r => r.training_id === trainingId && r.status !== 'cancelled').length || 0;
-  };
+  const getRegistrationCount = (trainingId: string) =>
+    registrations?.filter(r => r.training_id === trainingId && r.status !== 'cancelled').length || 0;
 
   if (trainingsLoading) {
     return <div className="flex justify-center p-8">Chargement des formations...</div>;

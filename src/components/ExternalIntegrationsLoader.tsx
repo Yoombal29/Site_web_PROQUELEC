@@ -80,8 +80,8 @@ function loadAnalyticsIntegration(provider: string, config: unknown) {
 
     case 'hotjar':
       if (!window.hj) {
-        window.hj = window.hj || function() {
-          (window.hj.q = window.hj.q || []).push(arguments);
+        window.hj = window.hj || function(...args: unknown[]) {
+          (window.hj.q = window.hj.q || []).push(args);
         };
         window.hj._ = window.hj._ || {};
         window.hj._hsp = window.hj._hsp || [];

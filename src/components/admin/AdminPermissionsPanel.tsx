@@ -73,7 +73,9 @@ export default function AdminPermissionsPanel() {
     try {
       const d = await adminApi.getUserPermissions(user.id);
       setUserPerms(Array.isArray(d) ? d : []);
-    } catch {}
+    } catch {
+      // Ignore error, userPerms stays empty
+    }
   };
 
   const savePermissions = async () => {

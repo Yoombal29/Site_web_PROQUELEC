@@ -340,19 +340,24 @@ export const categories: Record<string, string> = {
 export function AdminSidebar({ activeTab, onTabChange, role = 'admin' }: AdminSidebarProps) {
   const { hasPermission, isLoading } = usePermissions();
 
+  // Items toujours visibles pour les admins (même sans permission admin.settings)
+  // Le Blog & Actualités a été rendu accessible aux admins dans le commit ce81a9dd
+  const isAdminRole = ['admin', 'superadmin', 'secondary_admin'].includes(role as string);
+
   const filteredItems = menuItems.filter((item) => {
     // Super admin sees everything
     if (role === 'superadmin') {
       return true;
     }
 
-    // 1. Validation du rôle
-    const isRoleAllowed = item.roles.includes(role as string);
+    // 1. Validation du rôle - les admins voient les items leur appartenant
+    const isRoleAllowed = isAdminRole || item.roles.includes('superadmin');
     if (!isRoleAllowed) return false;
 
-    // 2. Validation dynamique par permissions RBAC
-    if (item.permission) {
-      return hasPermission(item.permission);
+    // 2. Pour les rôles admin/secondary_admin, on affiche les items sans permission stricte
+    // Sauf si l'item exige explicitement admin.settings
+    if (item.permission === 'admin.settings' && !isAdminRole) {
+      return false;
     }
 
     return true;
@@ -370,7 +375,7 @@ export function AdminSidebar({ activeTab, onTabChange, role = 'admin' }: AdminSi
   );
 
   return (
-    <div className="w-64 bg-card border-r border-border h-[calc(100vh-4rem)] flex flex-col">
+    <div className="w-64 bg-card border-r border-border h-full flex flex-col">
       <div className="p-4 border-b border-border">
         <h2 className="font-semibold text-proqblue">Administration</h2>
         <p className="text-sm text-muted-foreground">Gestion complète du site</p>
