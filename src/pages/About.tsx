@@ -498,6 +498,16 @@ const SectionFormation = () => {
 };
 
 const SectionInternational = () => {
+  const internationalPartners = [
+    { name: "FISUEL", category: "Fédération sectorielle", active: true, description: "Fédération internationale pour la sécurité électrique en environnement urbain" },
+    { name: "GTA", category: "Technique", active: true, description: "Groupement technique d'appui au Sénégal et sous-région" },
+    { name: "ECOWAS Centre for Renewable Energy", category: "Régional", active: true, description: "Centre sous-régional pour les énergies renouvelables" },
+    { name: "Agence Sénégalaise de l'Énergie (ASEN)", category: "National", active: true, description: "Structure étatique sénégalaise pour la gestion de l'énergie" },
+    { name: "Université Cheikh Anta Diop", category: "Académique", active: true, description: "Formation universitaire en génie électrique" },
+    { name: "CEDEAO", category: "Organisation régionale", active: true, description: "Communauté économique des États de l'Afrique de l'Ouest" },
+    { name: "UEMOA", category: "Organisation régionale", active: true, description: "Union économique et monétaire ouest-africaine" },
+  ];
+
   return (
     <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700 max-w-4xl mx-auto">
       <div className="text-center mb-12">
@@ -511,17 +521,29 @@ const SectionInternational = () => {
 
       <div className="grid md:grid-cols-2 gap-6">
         <div className="p-6 bg-white rounded-lg border border-slate-200">
-          <h4 className="font-bold text-blue-600 mb-3">Partenariats</h4>
-          <ul className="space-y-4 text-slate-600">
-            <li>ECOWAS Centre for Renewable Energy</li>
-            <li>Agence Sénégalaise de l'Énergie (ASEN)</li>
-            <li>Université Cheikh Anta Diop</li>
-          </ul>
+          <h4 className="font-bold text-blue-600 mb-3">Partenariats Internationaux</h4>
+          <div className="space-y-3">
+            {internationalPartners.map((partner) => (
+              <div key={partner.name} className="flex items-start gap-3">
+                <div className="w-8 h-8 rounded-full bg-proqblue/10 flex items-center justify-center shrink-0">
+                  {partner.name.substring(0, 2).toUpperCase()}
+                </div>
+                <div>
+                  <h5 className="font-medium text-slate-900">{partner.name}</h5>
+                  <p className="text-xs text-slate-500 font-medium">{partner.category}</p>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
+
         <div className="p-6 bg-white rounded-lg border border-slate-200">
-          <h4 className="font-bold text-blue-600 mb-3">Projets Régionaux</h4>
+          <h4 className="font-bold text-blue-600 mb-3">Projets Régionaux Mémorables</h4>
           <p className="text-slate-600 leading-relaxed">
             PROQUELEC participe à des projets régionaux de renforcement des capacités dans le domaine de l'électrique, dans le cadre de la CEDEAO et de l'UEMOA.
+          </p>
+          <p className="mt-4 text-sm text-slate-500">
+            <strong>Mission Douala-Cameroun (27-28 octobre 2015) :</strong> Mission de renforcement technique avec FISUEL à Douala, Cameroun. Collaborations GTA pour la formation des inspecteurs et la diffusion des normes NS 01-001 dans la sous-région.
           </p>
         </div>
       </div>
