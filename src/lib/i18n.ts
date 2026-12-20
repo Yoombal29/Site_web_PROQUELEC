@@ -91,6 +91,18 @@ export const translations: Translations = {
     'footer.terms': "Conditions d'Utilisation",
     'footer.contact': 'Contact',
     'footer.partners': 'Partenaires',
+
+    // Droit & conformité
+    'droitConformite.title': 'Droit et conformité',
+    'droitConformite.sub': 'Référentiel des textes législatifs et réglementaires électriques',
+    'droitConformite.nucune': 'Aucun texte trouvé correspondant à votre recherche.',
+    'droitConformite.summary': '{obligatoire} obligations, {recommandé} recommandés, {interdit} interdits',
+    'common.all': 'Tous',
+    'common.loi': 'Loi',
+    'common.decret': 'Décret',
+    'common.arrete': 'Arrêté',
+    'common.code': 'Code',
+    'common.norme': 'Norme',
   },
 
   en: {
@@ -174,6 +186,41 @@ export const translations: Translations = {
     'footer.terms': 'Terms of Use',
     'footer.contact': 'Contact',
     'footer.partners': 'Partners',
+
+    // Right & compliance
+    'droitConformite.title': 'Right & compliance',
+    'droitConformite.sub': 'Electricity regulatory texts repository',
+    'droitConformite.nucune': 'No text matching your search.',
+    'droitConformite.summary': '{obligatory} obligations, {recommended} recommended, {forbidden} forbidden',
+    'common.all': 'All',
+    'common.loi': 'Law',
+    'common.decret': 'Decree',
+    'common.arrete': 'Arrêted',
+    'common.code': 'Code',
+    'common.norme': 'Standard',
+
+    // Comparison
+    'comparaisonNormes.title': 'Comparison of standards',
+    'comparaisonNormes.sub': 'Comparison of NS 01-001, NFC 15-100 and IEC 60364',
+    'common.noResults': 'No results found',
+
+    // Habilitation quiz
+    'habilitationQuiz.title': 'Quiz Habilitation Électrique',
+    'habilitationQuiz.sub': 'Testez vos connaissances sur les habilitations NF C 18-510',
+    'habilitationQuiz.question': 'Question {current} de {total}',
+    'habilitationQuiz.correct': 'Bonne réponse',
+    'habilitationQuiz.incorrect': 'Mauvaise réponse',
+    'habilitationQuiz.resultat': '{score}/{total} bonnes réponses',
+  },
+
+  en: {
+    // ... existing English entries
+    'habilitationQuiz.title': 'Electrical Habilitation Quiz',
+    'habilitationQuiz.sub': 'Test your knowledge on NF C 18-510 habilitations',
+    'habilitationQuiz.question': 'Question {current} of {total}',
+    'habilitationQuiz.correct': 'Correct answer',
+    'habilitationQuiz.incorrect': 'Wrong answer',
+    'habilitationQuiz.resultat': '{score}/{total} correct answers',
   },
 };
 

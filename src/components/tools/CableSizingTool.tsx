@@ -6,6 +6,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  BASE_IZ_VALUES,
+  NORMALIZED_SECTIONS,
+  LINEAR_REACTANCE,
+  getResistivity,
+  getVoltageDropLimit,
+  checkThermalCompliance } from '@/utils/normativeConstants';
 
 interface CableSizingResult {
   current: number;
@@ -18,34 +25,12 @@ interface CableSizingResult {
   length: number;
 }
 
-const STANDARD_SECTIONS = [
-  { mm2: 1.5, maxCurrent: 16 },
-  { mm2: 2.5, maxCurrent: 25 },
-  { mm2: 4, maxCurrent: 32 },
-  { mm2: 6, maxCurrent: 40 },
-  { mm2: 10, maxCurrent: 50 },
-  { mm2: 16, maxCurrent: 63 },
-  { mm2: 25, maxCurrent: 80 },
-  { mm2: 35, maxCurrent: 100 },
-  { mm2: 50, maxCurrent: 125 },
-] as const;
-
-const RESISTIVITY = {
-  cuivre: 0.0175,
-  aluminium: 0.028,
-} as const;
-
-function determineSection(current: number): number {
-  if (current <= 16) return 1.5;
-  if (current <= 25) return 2.5;
-  if (current <= 32) return 4;
-  if (current <= 40) return 6;
-  if (current <= 50) return 10;
-  if (current <= 63) return 16;
-  if (current <= 80) return 25;
-  if (current <= 100) return 35;
-  if (current <= 125) return 50;
-  return 70;
+function determineSection(current: number, material: 'cuivre' | 'aluminium'): number {
+  const table = material === 'cuivre' ? BASE_IZ_VALUES.copper : BASE_IZ_VALUES.aluminum;
+  for (const section of NORMALIZED_SECTIONS) {
+    if ((table[section as keyof typeof table] ?? 0) >= current) return section;
+  }
+  return 630;
 }
 
 export default function CableSizingTool() {
@@ -69,19 +54,28 @@ export default function CableSizingTool() {
 
     // Simulate a brief calculation delay for UX
     setTimeout(() => {
-      // Calculate current based on single-phase or three-phase
-      const current = voltageNum === 230
-        ? (powerNum * 1000) / voltageNum
-        : (powerNum * 1000) / (voltageNum * Math.sqrt(3));
+      // Courant d'emploi (hypothèse cosφ = 0,8 par défaut, conforme art. 525)
+      const isThreePhase = voltageNum !== 230;
+      const u0 = isThreePhase ? voltageNum / Math.sqrt(3) : voltageNum;
+      const current = isThreePhase
+        ? (powerNum * 1000) / (voltageNum * Math.sqrt(3) * 0.8)
+        : (powerNum * 1000) / (voltageNum * 0.8);
 
-      // Determine required cable section
-      const section = determineSection(current);
+      // Section minimale selon le courant admissible (art. 523)
+      const materialKey = material === 'cuivre' ? 'copper' : 'aluminum';
+      const section = determineSection(current, material as 'cuivre' | 'aluminium');
 
-      // Calculate voltage drop (using copper resistivity as base)
-      const rho = RESISTIVITY[material as keyof typeof RESISTIVITY];
-      const voltageDrop = (2 * current * lengthNum * rho) / (section * voltageNum) * 100;
+      // Chute de tension selon l'article 525 : b = 2 mono / 1 tri, U0 = phase-neutre.
+      const rho = getResistivity(materialKey);
+      const cosPhi = 0.8;
+      const sinPhi = 0.6;
+      const b = isThreePhase ? 1 : 2;
+      const dropVolts = b * (rho * lengthNum / section * cosPhi + LINEAR_REACTANCE * lengthNum * sinPhi) * current;
+      const voltageDrop = 100 * dropVolts / u0;
 
-      const isCompliant = voltageDrop <= 3;
+      const limit = getVoltageDropLimit('A', 'lighting', lengthNum) * 100;
+      const thermal = checkThermalCompliance(current, section, materialKey, 'B1', 30, 'PVC', 1);
+      const isCompliant = voltageDrop <= limit && thermal.isCompliant;
 
       setResult({
         current: Math.round(current * 100) / 100,
@@ -203,14 +197,14 @@ export default function CableSizingTool() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="cuivre">Cuivre (ρ = 0.0175 Ω·mm²/m)</SelectItem>
-                  <SelectItem value="aluminium">Aluminium (ρ = 0.028 Ω·mm²/m)</SelectItem>
+                  <SelectItem value="cuivre">Cuivre (ρ service = 0,023 Ω·mm²/m)</SelectItem>
+                  <SelectItem value="aluminium">Aluminium (ρ service = 0,037 Ω·mm²/m)</SelectItem>
                 </SelectContent>
               </Select>
               <div className="flex items-center gap-1.5 text-xs text-slate-500">
                 <Weight className="w-3 h-3" />
                 <span>
-                  Résistivité: {RESISTIVITY[material as keyof typeof RESISTIVITY]} Ω·mm²/m
+                  Résistivité de service (art. 525): {getResistivity(material === 'cuivre' ? 'copper' : 'aluminum')} Ω·mm²/m
                 </span>
               </div>
             </div>
@@ -354,31 +348,31 @@ export default function CableSizingTool() {
                     </tr>
                   </thead>
                   <tbody>
-                    {STANDARD_SECTIONS.map((sec) => (
+                    {NORMALIZED_SECTIONS.slice(0, 8).map((sec) => (
                       <tr
-                        key={sec.mm2}
+                        key={sec}
                         className={`border-b border-emerald-900/20 transition-colors ${
-                          result && result.section === sec.mm2
+                          result && result.section === sec
                             ? 'bg-emerald-500/10'
                             : 'hover:bg-emerald-900/10'
                         }`}
                       >
                         <td className="py-2 px-3 text-white font-medium">
-                          {sec.mm2}
-                          {result && result.section === sec.mm2 && (
+                          {sec}
+                          {result && result.section === sec && (
                             <Badge className="ml-2 bg-emerald-500/20 text-emerald-400 border-emerald-500/30 text-[10px]">
                               Recommandé
                             </Badge>
                           )}
                         </td>
-                        <td className="text-right py-2 px-3 text-slate-300">{sec.maxCurrent} A</td>
+                        <td className="text-right py-2 px-3 text-slate-300">{BASE_IZ_VALUES.copper[sec as keyof typeof BASE_IZ_VALUES.copper]} A</td>
                         <td className="text-right py-2 px-3 text-slate-500">
-                          {sec.mm2 <= 1.5 && 'Éclairage'}
-                          {sec.mm2 === 2.5 && 'Prises de courant'}
-                          {sec.mm2 === 4 && 'Petits appareils'}
-                          {sec.mm2 === 6 && 'Cuisson / Climatisation'}
-                          {sec.mm2 === 10 && 'Gros appareils'}
-                          {sec.mm2 >= 16 && 'Distribution / TGBT'}
+                          {sec <= 1.5 && 'Éclairage'}
+                          {sec === 2.5 && 'Prises de courant'}
+                          {sec === 4 && 'Petits appareils'}
+                          {sec === 6 && 'Cuisson / Climatisation'}
+                          {sec === 10 && 'Gros appareils'}
+                          {sec >= 16 && 'Distribution / TGBT'}
                         </td>
                       </tr>
                     ))}

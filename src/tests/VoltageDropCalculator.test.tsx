@@ -51,7 +51,7 @@ describe('VoltageDropCalculator', () => {
     render(<VoltageDropCalculator />);
 
     // Fill required numeric fields with valid data
-    const currentInput = screen.getByLabelText(/Courant/);
+    const currentInput = screen.getByLabelText(/^Courant \(A\)$/);
     const lengthInput = screen.getByLabelText(/Longueur/);
     const voltageInput = screen.getByLabelText(/Tension/);
     const powerFactorInput = screen.getByLabelText(/Facteur de Puissance/);
@@ -70,7 +70,7 @@ describe('VoltageDropCalculator', () => {
     render(<VoltageDropCalculator />);
 
     // Fill required fields quickly
-    const currentInput = screen.getByLabelText(/Courant/);
+    const currentInput = screen.getByLabelText(/^Courant \(A\)$/);
     const lengthInput = screen.getByLabelText(/Longueur/);
     fireEvent.change(currentInput, { target: { value: '16' } });
     fireEvent.change(lengthInput, { target: { value: '50' } });
@@ -92,7 +92,7 @@ describe('VoltageDropCalculator', () => {
     const user = userEvent.setup();
     render(<VoltageDropCalculator />);
 
-    fireEvent.change(screen.getByLabelText(/Courant/), { target: { value: '16' } });
+    fireEvent.change(screen.getByLabelText(/^Courant \(A\)$/), { target: { value: '16' } });
     fireEvent.change(screen.getByLabelText(/Longueur/), { target: { value: '50' } });
     fireEvent.change(screen.getByLabelText(/Tension/), { target: { value: '230' } });
     fireEvent.change(screen.getByLabelText(/Facteur de Puissance/), { target: { value: '1.0' } });

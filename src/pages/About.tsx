@@ -423,7 +423,7 @@ const SectionActivities = () => {
                   ))}
                 </p>
               </div>
-            ))
+            ))}
         </div>
       </div>
     </div>
@@ -567,9 +567,6 @@ export default function AboutPage() {
     window.addEventListener('hashchange', handleHashChange);
     handleHashChange(); // Vérification au chargement initial
   }, []);
-
-  return () => window.removeEventListener('hashchange', handleHashChange);
-}, [activeSection]);
 
   const handleSectionChange = (id: AboutSection) => {
     setActiveSection(id);

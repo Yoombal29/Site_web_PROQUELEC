@@ -1263,6 +1263,14 @@ app.get('/api/ecommerce/catalog', async (req, res) => {
   }
 });
 
+app.get('/api/site-config', (req, res) => {
+  require('./modules/settings/settings.controller').getSiteConfig(req, res);
+});
+
+app.get('/api/home-stats', (req, res) => {
+  require('./modules/cms/cms.controller').listHomeStats(req, res);
+});
+
 app.get('/api/payment-settings', async (_req, res) => {
   try {
     const result = await pool.query(

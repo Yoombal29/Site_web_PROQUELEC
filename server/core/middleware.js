@@ -1,5 +1,24 @@
 // Core middleware utilities for the PROQUELEC server
 
+const jwt = require('jsonwebtoken');
+
+function validate(schema) {
+  return (req, res, next) => {
+    const result = schema.safeParse(req.body ?? {});
+    if (!result.success) {
+      return res.status(400).json({
+        error: 'Validation échouée',
+        details: result.error.issues.map((issue) => ({
+          path: issue.path,
+          message: issue.message,
+        })),
+      });
+    }
+    req.body = result.data;
+    next();
+  };
+}
+
 function authenticateToken(req, res, next) {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
@@ -59,4 +78,4 @@ function reportAuditMiddleware(req, res, next) {
   next();
 }
 
-module.exports = { authenticateToken, requireAdmin, requirePermission, reportAuditMiddleware };
+module.exports = { authenticateToken, requireAdmin, requirePermission, reportAuditMiddleware, validate };

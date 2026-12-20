@@ -178,6 +178,22 @@ export const FUNCTIONAL_PAGE_DEFINITIONS: FunctionalPageDefinition[] = [
     component: lazyDefault(() => import('@/pages/Labels')),
   },
   {
+    slug: 'droit-conformite',
+    title: 'Droit & conformité',
+    description: 'Référentiel des textes législatifs et réglementaires électriques',
+    route: '/droit-conformite',
+    securityLevel: 'public',
+    component: lazyDefault(() => import('@/pages/DroitConformitePage')),
+  },
+  {
+    slug: 'comparaison-normes',
+    title: 'Comparaison de normes',
+    description: 'Comparaison de la NS 01-001, NFC 15-100 et IEC 60364',
+    route: '/comparaison-normes',
+    securityLevel: 'public',
+    component: lazyDefault(() => import('@/pages/ComparaisonNormesPage')),
+  },
+  {
     slug: 'outils',
     title: 'Outils',
     description: 'Plateforme publique des outils techniques PROQUELEC',

@@ -92,7 +92,7 @@ async function getComparisonStats({ currentStart, currentEnd, previousStart, pre
     const current = await getAggregatedStats({ startDate: currentStart, endDate: currentEnd });
     const previous = await getAggregatedStats({ startDate: previousStart, endDate: previousEnd });
 
-    const calculateChange = (current: number, previous: number) => {
+    const calculateChange = (current, previous) => {
         if (previous === 0) return current > 0 ? 100 : 0;
         return ((current - previous) / previous) * 100;
     };

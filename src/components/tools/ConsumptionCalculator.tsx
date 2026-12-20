@@ -48,6 +48,9 @@ interface EquipmentConfig {
 interface CalculationResult {
   monthlyConsumption: number;
   monthlyCost: number;
+  monthlyCO2: number;
+  annualCO2: number;
+  energyLossJoule: number;
   aiAdvice: string;
   timestamp: string;
   surface: number;
@@ -65,6 +68,8 @@ interface HistoryEntry extends CalculationResult {
 // ════════════════════════════════════════════════════
 
 const PRICE_PER_KWH = 85; // FCFA
+const CO2_PER_KWH = 0.45; // kg CO2 équivalent (mix énergétique Sénégal moyen)
+const ANNUAL_CONSUMPTION = 12; // mois par défaut pour annualisation
 
 const EQUIPMENT_LIST: Omit<EquipmentConfig, 'icon'>[] = [
   { name: 'Réfrigérateur', powerWatts: 150, hoursPerDay: 24, key: 'fridge' },
@@ -205,12 +210,18 @@ export default function ConsumptionCalculator() {
 
       const monthlyConsumption = housingConsumption + equipmentTotal;
       const monthlyCost = monthlyConsumption * PRICE_PER_KWH;
+      const monthlyCO2 = Math.round(monthlyConsumption * CO2_PER_KWH * 10) / 10; // kg CO2
+      const annualCO2 = monthlyCO2 * ANNUAL_CONSUMPTION;
+      const energyLossJoule = Math.round(monthlyConsumption * 0.08 * 10) / 10; // estimation 8% pertes
 
       const aiAdvice = generateAdvice(monthlyConsumption, housingType, equipmentBreakdown);
 
       const newResult: CalculationResult = {
         monthlyConsumption,
         monthlyCost,
+        monthlyCO2,
+        annualCO2,
+        energyLossJoule,
         aiAdvice,
         timestamp: new Date().toISOString(),
         surface: surfaceVal,
@@ -453,6 +464,28 @@ export default function ConsumptionCalculator() {
                   </span>
                 </div>
 
+                {/* IMPACT CLIMATIQUE */}
+                <div className="flex items-center justify-between p-4 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                  <div className="flex items-center gap-2">
+                    <Droplets className="w-5 h-5 text-amber-400" />
+                    <span className="text-slate-300">Impact CO₂ mensuel</span>
+                  </div>
+                  <span className="text-xl font-bold text-amber-400">
+                    {result.monthlyCO2} kg CO₂
+                  </span>
+                </div>
+
+                {/* PERTES ENERGÉTIQUES */}
+                <div className="flex items-center justify-between p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
+                  <div className="flex items-center gap-2">
+                    <Zap className="w-5 h-5 text-emerald-400" />
+                    <span className="text-slate-300">Pertes estimées (Joule)</span>
+                  </div>
+                  <span className="text-xl font-bold text-emerald-400">
+                    {result.energyLossJoule} kWh
+                  </span>
+                </div>
+
                 {/* DÉTAIL PAR ÉQUIPEMENT */}
                 <details className="group">
                   <summary className="flex items-center gap-2 text-sm text-slate-400 cursor-pointer hover:text-slate-200 transition-colors">
@@ -507,6 +540,25 @@ export default function ConsumptionCalculator() {
                       : result.monthlyConsumption > 400
                         ? 'Consommation modérée'
                         : 'Consommation faible'}
+                  </Badge>
+                </div>
+
+                {/* BADGE IMPACT CLIMATIQUE */}
+                <div className="flex justify-center mt-2">
+                  <Badge
+                    className={
+                      result.monthlyCO2 > 50
+                        ? 'bg-red-500/20 text-red-300 border-red-500/30'
+                        : result.monthlyCO2 > 20
+                          ? 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+                          : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+                    }
+                  >
+                    {result.monthlyCO2 > 50
+                      ? 'Fort impact CO₂'
+                      : result.monthlyCO2 > 20
+                        ? 'Impact modéré'
+                        : 'Faible impact CO₂'}
                   </Badge>
                 </div>
               </div>

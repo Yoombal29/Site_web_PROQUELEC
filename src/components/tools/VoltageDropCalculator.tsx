@@ -33,13 +33,12 @@ import {
   VOLTAGE_DROP_LIMITS,
   LINEAR_REACTANCE,
   NORMALIZED_SECTIONS,
-
-
+  THERMAL_FACTORS,
   getResistivity,
-  checkThermalCompliance } from
-
-
-'@/utils/normativeConstants';
+  getVoltageDropFactor,
+  checkThermalCompliance,
+  checkProtectionCoordination,
+  type ProtectionType } from '@/utils/normativeConstants';
 
 // ════════════════════════════════════════════════════════════════════════════════════════════════════════════
 // VERROUILLAGE CONFORMITÉ — ANTI-HALLUCINATION
@@ -134,6 +133,8 @@ interface CalculationResult {
   warnings: string[];
   recommendedSection: number;
   thermalCheck: boolean;
+  coordinationCheck: boolean;
+  designCurrent?: number;
   izCorrected: number;
   modeOfInstallation: string;
   ambientTemperature: number;
@@ -343,6 +344,10 @@ export default function VoltageDropCalculator({
   const [ambientTemperature, setAmbientTemperature] = useState<string>('30'); // Température ambiante (°C)
   const [insulationType, setInsulationType] = useState<string>('PVC'); // Type d'isolation
   const [numberOfCircuits, setNumberOfCircuits] = useState<string>('1'); // Nombre de circuits
+  const [harmonicRate, setHarmonicRate] = useState<string>('0'); // Taux d'harmoniques de rang 3 (%)
+  const [ratedCurrent, setRatedCurrent] = useState<string>('16'); // In, courant assigné de protection (art. 433)
+  const [protectionType, setProtectionType] = useState<ProtectionType>('breakerB');
+  const [error, setError] = useState<string | null>(null);
 
   // ─────────────────────────────────────────────────────────────────────────────────────────────────────────
   // 📊 ÉTATS — RÉSULTATS ET HISTORIQUE
@@ -373,13 +378,13 @@ export default function VoltageDropCalculator({
   IB: number, L: number, S: number, U0: number, cosPhi: number, sinPhi: number,
   alimentationType: string, phaseSystem: string, conductorType: string,
   modeOfInstallation: string, ambientTemp: number, numCircuits: number,
-  rho: number, izCorrected: number, u: number, deltaUPercent: number, maxAllowedDrop: number, isCompliant: boolean)
+  rho: number, izCorrected: number, u: number, deltaUPercent: number, maxAllowedDrop: number, isCompliant: boolean,
+  harmonicRate = 0, ratedCurrent = 0, protectionType: ProtectionType = 'breakerB', coordination = false)
   : string => {
     const canonicalData = {
-      engine_version: "PROQUELEC-NS01001-v1.0",
+      engine_version: "PROQUELEC-NS01001-v2.0",
       norme: "NS 01-001",
-      articles: ["523", "524", "525"],
-      timestamp_utc: new Date().toISOString(),
+      articles: ["433", "523", "524", "525"],
       alimentation: alimentationType,
       regime: phaseSystem === 'single' ? 'monophasé' : 'triphasé',
       IB,
@@ -392,12 +397,13 @@ export default function VoltageDropCalculator({
       mode_pose: modeOfInstallation,
       temperature: ambientTemp,
       rho: rho,
+      harmoniques: harmonicRate,
+      protection: { In: ratedCurrent, type: protectionType, coordonnee: coordination },
       k_factors: [
-      [30, 35, 40, 45, 50, 55, 60].includes(ambientTemp) ?
-      { 30: 1.00, 35: 0.94, 40: 0.87, 45: 0.79, 50: 0.71, 55: 0.61, 60: 0.50 }[ambientTemp] || 1.00 : 1.00,
-      [1, 2, 3].includes(numCircuits) ?
-      { 1: 1.00, 2: 0.80, 3: 0.70 }[numCircuits] || 0.70 : 0.70,
-      1.00 // k3 simplified
+      THERMAL_FACTORS.temperature[ambientTemp as keyof typeof THERMAL_FACTORS.temperature] ?? 1.00,
+      THERMAL_FACTORS.grouping[numCircuits as keyof typeof THERMAL_FACTORS.grouping] ?? 0.70,
+      THERMAL_FACTORS.installation[modeOfInstallation as keyof typeof THERMAL_FACTORS.installation] ?? 1.00,
+      harmonicRate > 15 ? 0.84 : 1
       ],
       Iz_corrige: izCorrected,
       u_volts: u,
@@ -422,7 +428,7 @@ export default function VoltageDropCalculator({
   alimentationType: string, phaseSystem: string, conductorType: string,
   modeOfInstallation: string, ambientTemp: number, numCircuits: number,
   izCorrected: number, u: number, deltaUPercent: number, maxAllowedDrop: number, isCompliant: boolean,
-  thermalCompliant: boolean)
+  thermalCompliant: boolean, coordinationCompliant = false)
   : string[] => {
     const log: string[] = [];
 
@@ -461,6 +467,7 @@ export default function VoltageDropCalculator({
     log.push(`Iz corrigé = ${izCorrected.toFixed(1)} A`);
     log.push(`IB = ${IB} A`);
     log.push(`${thermalCompliant ? '✔' : '✗'} ${thermalCompliant ? 'Conforme' : 'Non conforme'} Art 523`);
+    log.push(`${coordinationCompliant ? '✔' : '✗'} Coordination protection/canalisation art. 433`);
     log.push("");
     log.push("[08] Calcul chute de tension");
     log.push(`Formule ${phaseSystem === 'single' ? 'monophasée' : 'triphasée'} Art 525`);
@@ -503,21 +510,17 @@ export default function VoltageDropCalculator({
   // ─────────────────────────────────────────────────────────────────────────────────────────────────────────
   // ✍️ FONCTION — SIGNATURE NUMÉRIQUE
   // ─────────────────────────────────────────────────────────────────────────────────────────────────────────
-  // Combine les 2 hashes (calcul + audit) pour créer une signature
-  // Note: Version simulée; en production utiliser certificat eIDAS qualifié
+  // Combine les 2 hashes (calcul + audit) : empreinte d'intégrité, PAS une signature qualifiée.
 
-  // Simulate electronic signature (in production, use qualified certificate)
   const generateElectronicSignature = (calculationHash: string, auditHash: string): string => {
     const signatureData = {
-      engine_version: "PROQUELEC-NS01001-v1.0",
+      engine_version: "PROQUELEC-NS01001-v2.0",
       norme: "NS 01-001",
-      articles: ["523", "524", "525"],
-      timestamp_utc: new Date().toISOString(),
-      signataire: "Moteur Normatif Automatisé PROQUELEC",
-      role: "IA Certifiée Bureau d'Études",
+      articles: ["433", "523", "524", "525"],
+      generateur: "Moteur Normatif Automatisé PROQUELEC",
       hash_calcul: calculationHash,
       hash_audit: auditHash,
-      conformite_eidas: "Empreinte numérique d'intégrité (signature électronique certifiée en production)"
+      nature: "Empreinte d'intégrité SHA-256 (démonstration — aucun certificat qualifié)"
     };
 
     const jsonString = JSON.stringify(signatureData, null, 2);
@@ -552,7 +555,7 @@ export default function VoltageDropCalculator({
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
     doc.text("NS 01-001", 20, 85);
-    doc.text("Articles 523, 524, 525 - Tableau 52V", 20, 95);
+    doc.text("Articles 433, 523, 524, 525 - Tableau 52V", 20, 95);
 
     // Parameters
     doc.setFontSize(14);
@@ -581,7 +584,7 @@ export default function VoltageDropCalculator({
     doc.setFontSize(12);
     doc.setFont("helvetica", "normal");
     yPos += 30;
-    doc.text(`Chute de tension calculée: ${(result.voltageDropPercent * 100).toFixed(2)}%`, 20, yPos);
+    doc.text(`Chute de tension calculée: ${result.voltageDropPercent.toFixed(2)}%`, 20, yPos);
     doc.text(`(${result.voltageDrop.toFixed(2)} V)`, 140, yPos);yPos += 15;
     doc.text(`Limite autorisée: ${result.maxAllowedDrop.toFixed(1)}%`, 20, yPos);yPos += 15;
 
@@ -594,7 +597,7 @@ export default function VoltageDropCalculator({
     if (!isCompliant) {
       doc.setFontSize(10);
       doc.setFont("helvetica", "normal");
-      doc.text("⚠️ La chute de tension dépasse la limite autorisée selon NS 01-001", 20, yPos + 25);
+      doc.text("⚠️ Non conformite : verifier 433/523/525 (chute, thermique, coordination)", 20, yPos + 25);
     }
 
     // Cryptographic hash
@@ -634,7 +637,7 @@ export default function VoltageDropCalculator({
 
     doc.setFontSize(12);
     doc.setFont("helvetica", "bold");
-    doc.text("Article 524 - CHUTE DE TENSION", 20, 110);
+    doc.text("Article 525 - CHUTES DE TENSION", 20, 110);
 
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
@@ -688,14 +691,14 @@ export default function VoltageDropCalculator({
 
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
-    doc.text(`Chute de tension: ${(result.voltageDropPercent * 100).toFixed(2)}%`, 20, 120);
+    doc.text(`Chute de tension: ${result.voltageDropPercent.toFixed(2)}%`, 20, 120);
     doc.text(`Limite autorisée: ${result.maxAllowedDrop.toFixed(1)}%`, 20, 135);
     doc.text(`Verdict: ${result.isCompliant ? 'CONFORME' : 'NON CONFORME'}`, 20, 150);
 
     // Signature
     doc.setFontSize(12);
     doc.setFont("helvetica", "bold");
-    doc.text("Signature Électronique Qualifiée", 20, 180);
+    doc.text("Empreinte d'intégrité SHA-256 (démonstration)", 20, 180);
 
     doc.setFontSize(8);
     doc.setFont("helvetica", "normal");
@@ -783,12 +786,20 @@ export default function VoltageDropCalculator({
     // Rate limiting: prevent calculations more frequent than 1 per second
     const now = Date.now();
     if (now - lastCalculationTime < 1000) {
-      return; // Ignore if less than 1 second since last calculation
+      setError('Veuillez patienter 1 seconde entre deux calculs.');
+      return;
     }
     if (isCalculating) {
       return; // Prevent concurrent calculations
     }
 
+    const fail = (message: string): null => {
+      setError(message);
+      setResult(null);
+      return null;
+    };
+
+    setError(null);
     setIsCalculating(true);
     setLastCalculationTime(now);
 
@@ -808,69 +819,92 @@ export default function VoltageDropCalculator({
       // Données obligatoires
       if (!alimentationType || alimentationType !== 'A' && alimentationType !== 'B') {
         warnings.push("Type d'alimentation invalide - doit être A ou B");
-        return;
+        return fail(warnings[warnings.length - 1]);
       }
       if (!phaseSystem || phaseSystem !== 'single' && phaseSystem !== 'three') {
         warnings.push("Régime électrique invalide - doit être monophasé ou triphasé");
-        return;
+        return fail(warnings[warnings.length - 1]);
       }
       if (!IB || IB <= 0) {
         warnings.push("Courant d'emploi IB invalide - doit être > 0");
-        return;
+        return fail(warnings[warnings.length - 1]);
       }
       if (!L || L <= 0) {
         warnings.push("Longueur L invalide - doit être > 0");
-        return;
+        return fail(warnings[warnings.length - 1]);
       }
       if (!S || S <= 0) {
         warnings.push("Section S invalide - doit être > 0");
-        return;
+        return fail(warnings[warnings.length - 1]);
       }
       if (!U0 || U0 <= 0) {
         warnings.push("Tension nominale U0 invalide - doit être > 0");
-        return;
+        return fail(warnings[warnings.length - 1]);
       }
       if (!cosPhi || cosPhi <= 0 || cosPhi > 1) {
         warnings.push("Facteur de puissance cosφ invalide - doit être 0 < cosφ ≤ 1");
-        return;
+        return fail(warnings[warnings.length - 1]);
       }
       if (!conductorType || conductorType !== 'copper' && conductorType !== 'aluminum') {
         warnings.push("Matériau invalide - cuivre ou aluminium uniquement");
-        return;
+        return fail(warnings[warnings.length - 1]);
       }
       if (!modeOfInstallation) {
         warnings.push("Mode de pose obligatoire - sélectionner explicitement");
-        return;
+        return fail(warnings[warnings.length - 1]);
       }
       if (!ambientTemp || ambientTemp < 20 || ambientTemp > 60) {
         warnings.push("Température ambiante invalide - doit être entre 20°C et 60°C");
-        return;
+        return fail(warnings[warnings.length - 1]);
       }
       if (!insulationType) {
         warnings.push("Type d'isolation obligatoire");
-        return;
+        return fail(warnings[warnings.length - 1]);
       }
       if (!numCircuits || numCircuits < 1) {
         warnings.push("Nombre de circuits invalide - doit être ≥ 1");
-        return;
+        return fail(warnings[warnings.length - 1]);
       }
 
       // Vérifications normalisées des sections
       if (!NORMALIZED_SECTIONS.includes(S)) {
         warnings.push("Section non normalisée - utiliser uniquement les sections normalisées NS 01-001");
-        return;
+        return fail(warnings[warnings.length - 1]);
       }
       if (S < 1.5) {
         warnings.push("Sections < 1.5 mm² interdites en BT selon NS 01-001");
-        return;
+        return fail(warnings[warnings.length - 1]);
       }
       if (conductorType === 'aluminum' && S < 16) {
         warnings.push("Aluminium interdit en sections < 16 mm² sauf justification normative explicite");
-        return;
+        return fail(warnings[warnings.length - 1]);
       }
 
+      // Données de protection et harmoniques (art. 433, 523.5.2, 524.2.2)
+      const harmonic = parseFloat(harmonicRate);
+      const In = parseFloat(ratedCurrent);
+      if (!Number.isFinite(harmonic) || harmonic < 0 || harmonic > 100) {
+        return fail("Taux d'harmoniques invalide - doit être compris entre 0 et 100 %");
+      }
+      if (!In || In <= 0) {
+        return fail("Courant assigné In invalide - doit être > 0 (art. 433)");
+      }
+      if (!['breakerB', 'breakerC', 'breakerD', 'fuseGG'].includes(protectionType)) {
+        return fail("Type de protection invalide (art. 433)");
+      }
+      // Les tables Iz intégrées sont celles du PVC 70 °C. Pas d'extrapolation autorisée.
+      if (insulationType !== 'PVC') {
+        return fail("Tables Iz indisponibles pour " + insulationType + " - utiliser PVC 70 °C (art. 523, tableaux 52H/52J)");
+      }
+      if (phaseSystem === 'three' && U0 === 400) {
+        warnings.push("Pour un réseau 230/400 V, U0 est la tension phase-neutre (230 V) selon l'article 525 ; 400 V est la tension entre phases.");
+      }
+      if (harmonic > 15) warnings.push("Neutre chargé (art. 523.5.2) : facteur 0,84 appliqué à Iz.");
+      if (harmonic > 33) warnings.push("Harmoniques > 33 % (art. 524.2.2) : section calculée pour 1,45 × IB.");
+
       // Vérification thermique (Art 523)
-      const { izCorrected, isCompliant: thermalCompliant } = checkThermalCompliance(IB, S, conductorType, modeOfInstallation, ambientTemp, insulationType, numCircuits);
+      const { izCorrected, isCompliant: thermalCompliant, designCurrent } = checkThermalCompliance(IB, S, conductorType, modeOfInstallation, ambientTemp, insulationType, numCircuits, harmonic);
+      const coordinationCompliant = checkProtectionCoordination(IB, In, izCorrected, protectionType);
       if (!thermalCompliant) {
         warnings.push(`Section insuffisante pour les critères thermiques (Art 523) - Iz corrigé = ${izCorrected.toFixed(1)} A < IB = ${IB} A`);
       }
@@ -883,21 +917,12 @@ export default function VoltageDropCalculator({
 
       // Calcul de la chute de tension selon Art 525
       const sinPhi = Math.sqrt(1 - cosPhi * cosPhi);
-      let u: number;
-      let formula: string;
-      let phaseSystemLabel: string;
 
-      if (phaseSystem === 'single') {
-        // Monophasé: u = 2 × (ρ × L / S × cosφ + λ × L × sinφ) × IB
-        u = 2 * (rho * L / S * cosPhi + LINEAR_REACTANCE * L * sinPhi) * IB;
-        formula = "u = 2 × (ρ × L / S × cosφ + λ × L × sinφ) × IB";
-        phaseSystemLabel = "Monophasé";
-      } else {
-        // Triphasé: u = √3 × (ρ × L / S × cosφ + λ × L × sinφ) × IB
-        u = Math.sqrt(3) * (rho * L / S * cosPhi + LINEAR_REACTANCE * L * sinPhi) * IB;
-        formula = "u = √3 × (ρ × L / S × cosφ + λ × L × sinφ) × IB";
-        phaseSystemLabel = "Triphasé";
-      }
+      // Art. 525 : b = 2 en monophasé, b = 1 en triphasé équilibré, U0 = tension phase-neutre.
+      const b = getVoltageDropFactor(phaseSystem as 'single' | 'three');
+      const u: number = b * (rho * L / S * cosPhi + LINEAR_REACTANCE * L * sinPhi) * IB;
+      const formula: string = `u = ${b} × (ρ × L / S × cosφ + λ × L × sinφ) × IB`;
+      const phaseSystemLabel: string = phaseSystem === 'single' ? 'Monophasé' : 'Triphasé équilibré';
 
       const deltaUPercent = 100 * u / U0;
 
@@ -911,22 +936,26 @@ export default function VoltageDropCalculator({
         maxAllowedDrop += additional;
       }
 
-      const isCompliant = deltaUPercent <= maxAllowedDrop * 100; // Convert to %
-      const resistance = 2 * rho * L / S; // Résistance de ligne (aller-retour)
+      const isVoltageCompliant = deltaUPercent <= maxAllowedDrop * 100;
+      // Verdict global : art. 433 + 523 + 525 doivent tous être satisfaits.
+      const isCompliant = isVoltageCompliant && thermalCompliant && coordinationCompliant;
+      const resistance = b * rho * L / S;
 
       // Référence normative complète
-      const normativeReference = `NS 01-001 — Chapitre 52 — Sections 523, 524, 525 — Tableau 52V`;
+      const normativeReference = `NS 01-001 — Sections 433, 523, 524, 525 — Tableau 52V`;
 
       // Generate cryptographic hash
       const calculationHash = generateCalculationHash(
         IB, L, S, U0, cosPhi, sinPhi, alimentationType, phaseSystem, conductorType,
-        modeOfInstallation, ambientTemp, numCircuits, rho, izCorrected, u, deltaUPercent, maxAllowedDrop * 100, isCompliant
+        modeOfInstallation, ambientTemp, numCircuits, rho, izCorrected, u, deltaUPercent, maxAllowedDrop * 100, isCompliant,
+        harmonic, In, protectionType, coordinationCompliant
       );
 
       // Generate audit log
       const auditLog = generateAuditLog(
         IB, L, S, U0, cosPhi, sinPhi, alimentationType, phaseSystem, conductorType,
-        modeOfInstallation, ambientTemp, numCircuits, izCorrected, u, deltaUPercent, maxAllowedDrop * 100, thermalCompliant, isCompliant
+        modeOfInstallation, ambientTemp, numCircuits, izCorrected, u, deltaUPercent, maxAllowedDrop * 100,
+        isCompliant, thermalCompliant, coordinationCompliant
       );
 
       // Generate audit hash
@@ -936,8 +965,19 @@ export default function VoltageDropCalculator({
       const signature = generateElectronicSignature(calculationHash, auditHash);
 
       // Generate BIM and DOE data
-      const bimData = {}; // generateBIMData({ voltageDrop: u, voltageDropPercent: deltaUPercent, isCompliant, maxAllowedDrop: maxAllowedDrop * 100, resistivity: rho, reactance: LINEAR_REACTANCE, resistance, formula, phaseSystem: phaseSystemLabel, alimentationType, normativeReference, warnings, recommendedSection: S, thermalCheck: thermalCompliant, izCorrected, modeOfInstallation, ambientTemperature: ambientTemp, insulationType, numberOfCircuits: numCircuits, calculationHash, auditLog, auditHash, signature });
-      const doeData = {}; // generateDOEData({ voltageDrop: u, voltageDropPercent: deltaUPercent, isCompliant, maxAllowedDrop: maxAllowedDrop * 100, resistivity: rho, reactance: LINEAR_REACTANCE, resistance, formula, phaseSystem: phaseSystemLabel, alimentationType, normativeReference, warnings, recommendedSection: S, thermalCheck: thermalCompliant, izCorrected, modeOfInstallation, ambientTemperature: ambientTemp, insulationType, numberOfCircuits: numCircuits, calculationHash, auditLog, auditHash, signature });
+      const snapshot = {
+        voltageDrop: u,
+        voltageDropPercent: deltaUPercent,
+        isCompliant,
+        maxAllowedDrop: maxAllowedDrop * 100,
+        resistivity: rho,
+        izCorrected,
+        ambientTemperature: ambientTemp,
+        thermalCheck: thermalCompliant,
+        calculationHash
+      } as CalculationResult;
+      const bimData = generateBIMData(snapshot);
+      const doeData = generateDOEData(snapshot);
 
       // Create new version
       const newVersion: CalculationVersion = {
@@ -965,6 +1005,8 @@ export default function VoltageDropCalculator({
         warnings,
         recommendedSection: S,
         thermalCheck: thermalCompliant,
+        coordinationCheck: coordinationCompliant,
+        designCurrent,
         izCorrected,
         modeOfInstallation,
         ambientTemperature: ambientTemp,
@@ -987,12 +1029,20 @@ export default function VoltageDropCalculator({
     // Rate limiting: prevent calculations more frequent than 1 per second
     const now = Date.now();
     if (now - lastCalculationTime < 1000) {
-      return; // Ignore if less than 1 second since last calculation
+      setError('Veuillez patienter 1 seconde entre deux calculs.');
+      return;
     }
     if (isCalculating) {
       return; // Prevent concurrent calculations
     }
 
+    const fail = (message: string): null => {
+      setError(message);
+      setResult(null);
+      return null;
+    };
+
+    setError(null);
     setIsCalculating(true);
     setLastCalculationTime(now);
 
@@ -1010,30 +1060,42 @@ export default function VoltageDropCalculator({
 
       if (!alimentationType || alimentationType !== 'A' && alimentationType !== 'B') {
         warnings.push("Type d'alimentation invalide");
-        return;
+        return fail(warnings[warnings.length - 1]);
       }
       if (!IB || IB <= 0 || !L || L <= 0 || !U0 || U0 <= 0 || !cosPhi || cosPhi <= 0 || cosPhi > 1) {
         warnings.push("Paramètres d'entrée invalides");
-        return;
+        return fail(warnings[warnings.length - 1]);
       }
       if (!modeOfInstallation) {
         warnings.push("Mode de pose obligatoire");
-        return;
+        return fail(warnings[warnings.length - 1]);
       }
       if (!ambientTemp || ambientTemp < 20 || ambientTemp > 60) {
         warnings.push("Température ambiante invalide");
-        return;
+        return fail(warnings[warnings.length - 1]);
       }
       if (!insulationType) {
         warnings.push("Type d'isolation obligatoire");
-        return;
+        return fail(warnings[warnings.length - 1]);
       }
       if (!numCircuits || numCircuits < 1) {
         warnings.push("Nombre de circuits invalide");
-        return;
+        return fail(warnings[warnings.length - 1]);
+      }
+      const harmonic = parseFloat(harmonicRate);
+      const In = parseFloat(ratedCurrent);
+      if (!Number.isFinite(harmonic) || harmonic < 0 || harmonic > 100) {
+        return fail("Taux d'harmoniques invalide - doit être compris entre 0 et 100 %");
+      }
+      if (!In || In <= 0) return fail("Courant assigné In invalide (art. 433)");
+      if (!['breakerB', 'breakerC', 'breakerD', 'fuseGG'].includes(protectionType)) {
+        return fail("Type de protection invalide (art. 433)");
+      }
+      if (insulationType !== 'PVC') {
+        return fail("Tables Iz indisponibles pour " + insulationType + " - utiliser PVC 70 °C (art. 523)");
       }
 
-      warnings.push("Dimensionnement automatique selon Sections 523 + 525");
+      warnings.push("Dimensionnement automatique selon Sections 433 + 523 + 525");
       warnings.push("ATTENTION: Vérification thermique complète avec facteurs de correction");
       warnings.push("Pour un dimensionnement réel, spécifier: mode de pose, température ambiante, type d'isolation");
       warnings.push("Ce calcul ne prend pas en compte les chutes de tension amont.");
@@ -1047,25 +1109,18 @@ export default function VoltageDropCalculator({
         if (S < 1.5) continue;
         if (conductorType === 'aluminum' && S < 16) continue;
 
-        // Vérification thermique d'abord (Art 523)
-        const { izCorrected, isCompliant: thermalOk } = checkThermalCompliance(IB, S, conductorType, modeOfInstallation, ambientTemp, insulationType, numCircuits);
+        // Vérification thermique d'abord (Art 523 + harmoniques)
+        const { izCorrected, isCompliant: thermalOk } = checkThermalCompliance(IB, S, conductorType, modeOfInstallation, ambientTemp, insulationType, numCircuits, harmonic);
         if (!thermalOk) continue;
+        const coordinationOk = checkProtectionCoordination(IB, In, izCorrected, protectionType);
+        if (!coordinationOk) continue;
 
-        // Calcul de chute de tension (Art 525)
+        // Calcul de chute de tension (Art 525), b = 2 mono / 1 tri, U0 phase-neutre
         const sinPhi = Math.sqrt(1 - cosPhi * cosPhi);
-        let u: number;
-        let formula: string;
-        let phaseSystemLabel: string;
-
-        if (phaseSystem === 'single') {
-          u = 2 * (rho * L / S * cosPhi + LINEAR_REACTANCE * L * sinPhi) * IB;
-          formula = "u = 2 × (ρ × L / S × cosφ + λ × L × sinφ) × IB";
-          phaseSystemLabel = "Monophasé";
-        } else {
-          u = Math.sqrt(3) * (rho * L / S * cosPhi + LINEAR_REACTANCE * L * sinPhi) * IB;
-          formula = "u = √3 × (ρ × L / S × cosφ + λ × L × sinφ) × IB";
-          phaseSystemLabel = "Triphasé";
-        }
+        const b = getVoltageDropFactor(phaseSystem as 'single' | 'three');
+        const u = b * (rho * L / S * cosPhi + LINEAR_REACTANCE * L * sinPhi) * IB;
+        const formula = `u = ${b} × (ρ × L / S × cosφ + λ × L × sinφ) × IB`;
+        const phaseSystemLabel = phaseSystem === 'single' ? 'Monophasé' : 'Triphasé équilibré';
 
         const deltaUPercent = 100 * u / U0;
 
@@ -1078,22 +1133,24 @@ export default function VoltageDropCalculator({
           maxAllowedDrop += additional;
         }
 
-        const isCompliant = deltaUPercent <= maxAllowedDrop * 100;
+        const isCompliant = deltaUPercent <= maxAllowedDrop * 100 && thermalOk && coordinationOk;
 
         if (isCompliant) {
           recommendedSection = S;
-          const resistance = 2 * rho * L / S;
+          const resistance = b * rho * L / S;
 
           // Generate cryptographic hash
           const calculationHash = generateCalculationHash(
             IB, L, S, U0, cosPhi, sinPhi, alimentationType, phaseSystem, conductorType,
-            modeOfInstallation, ambientTemp, numCircuits, rho, izCorrected, u, deltaUPercent, maxAllowedDrop * 100, isCompliant
+            modeOfInstallation, ambientTemp, numCircuits, rho, izCorrected, u, deltaUPercent, maxAllowedDrop * 100, isCompliant,
+            harmonic, In, protectionType, coordinationOk
           );
 
           // Generate audit log
           const auditLog = generateAuditLog(
             IB, L, S, U0, cosPhi, sinPhi, alimentationType, phaseSystem, conductorType,
-            modeOfInstallation, ambientTemp, numCircuits, izCorrected, u, deltaUPercent, maxAllowedDrop * 100, true, isCompliant
+            modeOfInstallation, ambientTemp, numCircuits, izCorrected, u, deltaUPercent, maxAllowedDrop * 100,
+            isCompliant, true, coordinationOk
           );
 
           // Generate audit hash
@@ -1103,8 +1160,19 @@ export default function VoltageDropCalculator({
           const signature = generateElectronicSignature(calculationHash, auditHash);
 
           // Generate BIM and DOE data
-          const bimData = {}; // generateBIMData({ voltageDrop: u, voltageDropPercent: deltaUPercent, isCompliant, maxAllowedDrop: maxAllowedDrop * 100, resistivity: rho, reactance: LINEAR_REACTANCE, resistance, formula, phaseSystem: phaseSystemLabel, alimentationType, normativeReference: `NS 01-001 — Chapitre 52 — Sections 523, 524, 525 — Tableau 52V`, warnings, recommendedSection: S, thermalCheck: true, izCorrected, modeOfInstallation, ambientTemperature: ambientTemp, insulationType, numberOfCircuits: numCircuits, calculationHash, auditLog, auditHash, signature });
-          const doeData = {}; // generateDOEData({ voltageDrop: u, voltageDropPercent: deltaUPercent, isCompliant, maxAllowedDrop: maxAllowedDrop * 100, resistivity: rho, reactance: LINEAR_REACTANCE, resistance, formula, phaseSystem: phaseSystemLabel, alimentationType, normativeReference: `NS 01-001 — Chapitre 52 — Sections 523, 524, 525 — Tableau 52V`, warnings, recommendedSection: S, thermalCheck: true, izCorrected, modeOfInstallation, ambientTemperature: ambientTemp, insulationType, numberOfCircuits: numCircuits, calculationHash, auditLog, auditHash, signature });
+          const snapshot = {
+            voltageDrop: u,
+            voltageDropPercent: deltaUPercent,
+            isCompliant,
+            maxAllowedDrop: maxAllowedDrop * 100,
+            resistivity: rho,
+            izCorrected,
+            ambientTemperature: ambientTemp,
+            thermalCheck: true,
+            calculationHash
+          } as CalculationResult;
+          const bimData = generateBIMData(snapshot);
+          const doeData = generateDOEData(snapshot);
 
           // Create new version
           const newVersion: CalculationVersion = {
@@ -1128,10 +1196,11 @@ export default function VoltageDropCalculator({
             formula,
             phaseSystem: phaseSystemLabel,
             alimentationType,
-            normativeReference: `NS 01-001 — Chapitre 52 — Sections 523, 524, 525 — Tableau 52V`,
+            normativeReference: `NS 01-001 — Sections 433, 523, 524, 525 — Tableau 52V`,
             warnings,
             recommendedSection: S,
             thermalCheck: true,
+            coordinationCheck: coordinationOk,
             izCorrected,
             modeOfInstallation,
             ambientTemperature: ambientTemp,
@@ -1174,6 +1243,10 @@ export default function VoltageDropCalculator({
     setAmbientTemperature('30');
     setInsulationType('PVC');
     setNumberOfCircuits('1');
+    setHarmonicRate('0');
+    setRatedCurrent('16');
+    setProtectionType('breakerB');
+    setError(null);
     setResult(null);
     setVersionHistory([]);
   };
@@ -1472,7 +1545,7 @@ Date : ${new Date().toLocaleDateString('fr-FR')}
                             <div className="space-y-2">
                                 <div className="flex items-center gap-2">
                                     <Label htmlFor="voltage" className="text-slate-300 font-medium">
-                                        Tension (V)
+                                        Tension U₀ phase-neutre (V)
                                     </Label>
                                     <TooltipProvider>
                                         <Tooltip>
@@ -1481,9 +1554,9 @@ Date : ${new Date().toLocaleDateString('fr-FR')}
                                             </TooltipTrigger>
                                             <TooltipContent>
                                                 <p className="max-w-xs">
-                                                    <strong>U₀ - Tension nominale</strong><br />
-                                                    Tension assignée du réseau BT selon NS 01-001.<br />
-                                                    Généralement 230V monophasé, 400V triphasé.
+                                                    <strong>U₀ - Tension entre phase et neutre</strong><br />
+                                                    Grandeur utilisée par l'article 525 pour la chute relative.<br />
+                                                    Réseau 230/400 V : saisir 230 V (400 V est la tension entre phases).
                                                 </p>
                                             </TooltipContent>
                                         </Tooltip>
@@ -1592,8 +1665,8 @@ Date : ${new Date().toLocaleDateString('fr-FR')}
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="single">Monophasé (u = 2 × (ρ×L/S×cosφ + λ×L×sinφ) × IB)</SelectItem>
-                                    <SelectItem value="three">Triphasé (u = √3 × (ρ×L/S×cosφ + λ×L×sinφ) × IB)</SelectItem>
+                                    <SelectItem value="single">Monophasé — b = 2 (art. 525)</SelectItem>
+                                    <SelectItem value="three">Triphasé équilibré — b = 1, U₀ phase-neutre (art. 525)</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
@@ -1736,13 +1809,61 @@ Date : ${new Date().toLocaleDateString('fr-FR')}
                             </div>
                         </div>
 
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="harmonicRate" className="text-slate-300 font-medium">
+                                    Harmoniques de rang 3 (%)
+                                </Label>
+                                <Input
+                  id="harmonicRate"
+                  type="number"
+                  min="0"
+                  max="100"
+                  value={harmonicRate}
+                  onChange={(e) => setHarmonicRate(e.target.value)}
+                  placeholder="0"
+                  className="bg-emerald-900/20 border-emerald-800/40 text-white" />
+                                <p className="text-xs text-slate-400">&gt; 15 % : Iz × 0,84 (523.5.2) · &gt; 33 % : 1,45 × IB (524.2.2)</p>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="ratedCurrent" className="text-slate-300 font-medium">
+                                    Courant assigné In (A)
+                                </Label>
+                                <Input
+                  id="ratedCurrent"
+                  type="number"
+                  min="1"
+                  value={ratedCurrent}
+                  onChange={(e) => setRatedCurrent(e.target.value)}
+                  placeholder="16"
+                  className="bg-emerald-900/20 border-emerald-800/40 text-white" />
+                            </div>
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="protectionType" className="text-slate-300 font-medium">
+                                Protection contre les surintensités (art. 433)
+                            </Label>
+                            <Select value={protectionType} onValueChange={(v) => setProtectionType(v as ProtectionType)}>
+                                <SelectTrigger id="protectionType" className="bg-emerald-900/20 border-emerald-800/40 text-white">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="breakerB">Disjoncteur courbe B (I2 = 1,45 In)</SelectItem>
+                                    <SelectItem value="breakerC">Disjoncteur courbe C (I2 = 1,45 In)</SelectItem>
+                                    <SelectItem value="breakerD">Disjoncteur courbe D (I2 = 1,30 In)</SelectItem>
+                                    <SelectItem value="fuseGG">Fusible gG (I2 = 1,6 In ≤16 A, 1,9 In &gt;16 A)</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+
                         <div className="flex gap-4">
                             <Button
                 onClick={calculationMode === 'manual' ? calculateVoltageDrop : calculateAutomaticSizing}
                 className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black"
                 disabled={
                 isCalculating ||
-                !current || !length || !voltage || !powerFactor || !modeOfInstallation || !ambientTemperature || !insulationType || !numberOfCircuits ||
+                !current || !length || !voltage || !powerFactor || !modeOfInstallation || !ambientTemperature || !insulationType || !numberOfCircuits || !harmonicRate || !ratedCurrent ||
                 calculationMode === 'manual' && !crossSection ||
                 parseFloat(current) <= 0 || parseFloat(length) <= 0 ||
                 parseFloat(voltage) <= 0 ||
@@ -1763,6 +1884,11 @@ Date : ${new Date().toLocaleDateString('fr-FR')}
                                 <RotateCcw className="w-4 h-4" />
                             </Button>
                         </div>
+                        {error && (
+                            <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-sm text-red-300">
+                                <strong>Calcul refusé :</strong> {error}
+                            </div>
+                        )}
                     </CardContent>
                 </Card>
 
@@ -1791,7 +1917,7 @@ Date : ${new Date().toLocaleDateString('fr-FR')}
                                     <div className="space-y-2">
                                         <Label className="text-slate-400 text-sm">Chute Calculée</Label>
                                         <div className="text-2xl font-black text-white">
-                                            {(result.voltageDropPercent * 100).toFixed(2)}%
+                                            {result.voltageDropPercent.toFixed(2)}%
                                         </div>
                                         <div className="text-sm text-slate-400">
                                             ({result.voltageDrop.toFixed(2)} V)
@@ -1819,7 +1945,7 @@ Date : ${new Date().toLocaleDateString('fr-FR')}
                 <AlertTriangle className="w-5 h-5 text-red-400" />
                 }
                                     <span className={`font-bold ${result.isCompliant ? 'text-green-400' : 'text-red-400'}`}>
-                                        {result.isCompliant ? 'CONFORME à la norme' : 'NON CONFORME - Risque de sous-performance'}
+                                        {result.isCompliant ? 'CONFORME — articles 433, 523, 524, 525' : 'NON CONFORME — vérifier 433/523/524/525'}
                                     </span>
                                 </div>
 
@@ -1845,11 +1971,11 @@ Date : ${new Date().toLocaleDateString('fr-FR')}
               <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-lg">
                                         <div className="flex items-center gap-2 mb-2">
                                             <Info className="w-4 h-4 text-red-400" />
-                                            <span className="text-red-400 font-medium text-sm">Signature Électronique Qualifiée</span>
+                                            <span className="text-red-400 font-medium text-sm">Empreinte d'intégrité SHA-256 (démonstration)</span>
                                         </div>
                                         <p className="text-xs text-slate-300">
-                                            Ce document est signé électroniquement au sens du règlement (UE) n°910/2014 (eIDAS).
-                                            Toute modification invalide la signature.
+                                            Empreinte SHA-256 de traçabilité. Ce document n'est pas une signature qualifiée au sens du règlement eIDAS.
+                                            Toute modification invalide l'empreinte.
                                         </p>
                                         <p className="text-xs text-slate-300 font-mono break-all mt-2">
                                             Signature : {result.signature}
@@ -1858,6 +1984,12 @@ Date : ${new Date().toLocaleDateString('fr-FR')}
               }
 
                                 {/* AVERTISSEMENTS NORMATIFS */}
+                                {result.warnings.length > 0 && (
+                                    <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200 space-y-1">
+                                        <p className="font-bold">Avertissements normatifs :</p>
+                                        {result.warnings.map((warning, index) => <p key={index}>• {warning}</p>)}
+                                    </div>
+                                )}
 
                                 <div className="space-y-3 text-sm">
                                     <div className="flex justify-between">
@@ -1894,6 +2026,18 @@ Date : ${new Date().toLocaleDateString('fr-FR')}
                                             </span>
                                         </div>
                 }
+                                    {result.designCurrent !== undefined && result.designCurrent !== result.izCorrected &&
+                <div className="flex justify-between">
+                                            <span className="text-slate-400">Courant de calcul (Art 524.2.2):</span>
+                                            <span className="text-white font-medium">{result.designCurrent.toFixed(2)} A</span>
+                                        </div>
+                }
+                                    <div className="flex justify-between">
+                                        <span className="text-slate-400">Coordination protection (Art 433):</span>
+                                        <span className={`font-medium ${result.coordinationCheck ? 'text-green-400' : 'text-red-400'}`}>
+                                            {result.coordinationCheck ? 'CONFORME' : 'NON CONFORME'}
+                                        </span>
+                                    </div>
                                     {result.izCorrected !== undefined &&
                 <div className="flex justify-between">
                                             <span className="text-slate-400">Courant admissible Iz corrigé:</span>
@@ -1972,7 +2116,7 @@ Date : ${new Date().toLocaleDateString('fr-FR')}
                                         </Button>
                                     </div>
                                     <div className="text-xs text-slate-400 mb-2">
-                                        📄 PDFs natifs • 📋 Rapports complets • 🔐 Signés numériquement
+                                        📄 PDFs natifs • 📋 Rapports complets • 🔐 Empreintes SHA-256 (démonstration)
                                     </div>
                                     <div className="grid grid-cols-3 gap-2 mb-2">
                                         <Button
@@ -2039,14 +2183,15 @@ Date : ${new Date().toLocaleDateString('fr-FR')}
                             <h4 className="font-black text-amber-400">Référence Normative Complète</h4>
                             <div className="space-y-2 text-sm text-slate-300">
                                 <p>
-                                    <strong>NS 01-001 — Chapitre 52 — Sections 523, 524, 525 — Tableau 52V:</strong> La chute de tension
+                                    <strong>NS 01-001 — Sections 433, 523, 524, 525 — Tableau 52V:</strong> La chute de tension
                                     dans les installations doit être limitée pour assurer le bon fonctionnement des récepteurs.
                                 </p>
                                 <div className="bg-slate-800/50 p-3 rounded font-mono text-xs">
                                     <div className="text-amber-400 font-medium mb-2">Formules normatives (Section 525) :</div>
                                     <div>• Monophasé: u = 2 × (ρ × L / S × cosφ + λ × L × sinφ) × IB</div>
-                                    <div>• Triphasé équilibré: u = √3 × (ρ × L / S × cosφ + λ × L × sinφ) × IB</div>
+                                    <div>• Triphasé équilibré: u = 1 × (ρ × L / S × cosφ + λ × L × sinφ) × IB, U₀ = tension phase-neutre</div>
                                     <div>• Triphasé déséquilibré: traité comme monophasé</div>
+                                    <div>• Coordination (art. 433) : IB ≤ In ≤ Iz et I2 ≤ 1,45 Iz</div>
                                     <div>• Chute relative: Δu (%) = 100 × u / U0</div>
                                 </div>
                                 <div className="text-xs text-slate-400 space-y-1">

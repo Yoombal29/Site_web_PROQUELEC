@@ -164,7 +164,7 @@ const AppContent = () => {
           { path: '/blog', element: <ConstructionPage /> },
           { path: '/blog/:slug', element: <ConstructionPage /> },
           { path: '/contact', element: <ConstructionPage /> },
-          { path: '/outils', element: <ConstructionPage /> },
+           { path: '/outils', element: <></> },
           { path: '/showroom', element: <ConstructionPage /> },
           { path: '/legal', element: <ConstructionPage /> },
           ...((dynamicRoutes as DynamicRoute[])?.map((route) => ({
@@ -270,7 +270,7 @@ const AppContent = () => {
           },
           {
             path: '/outils',
-            element: <Navigate to="/expert-lab" replace />,
+            element: <FunctionalBuilderRoute slug="outils" title="Outils" fallback={<ToolsPlatform />} />,
           },
           {
             path: '/showroom',

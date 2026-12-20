@@ -11,6 +11,7 @@ export default function EarthResistanceChecker() {
   const [earthResistance, setEarthResistance] = useState<string>('');
   const [diffSensitivity, setDiffSensitivity] = useState<number>(30);
   const [zone, setZone] = useState<number>(50);
+  const [scheme, setScheme] = useState<'TN' | 'TT'>('TT');
   const [result, setResult] = useState<EarthComplianceResult | null>(null);
 
   const checkCompliance = () => {
@@ -32,12 +33,17 @@ export default function EarthResistanceChecker() {
     // Calculate contact voltage: Uc = Rterre × IΔn
     const uc = r * iDelta;
     
-    // Check compliance
+    // Reference normative article based on scheme
+    const schemeNormRef = scheme === 'TN' ? 'Art. 411.4 (TN)' : 'Art. 411.5.3 (TT) — NS 01-001';
+    
+    // Check compliance (limit UL depends on zone, same formula for TN/TT with 30 mA)
     const compliant = uc <= zone;
     
-    const message = compliant
+    const compliantText = compliant
       ? `✅ Conforme : Uc = ${r} Ω × ${iDelta} A = ${uc.toFixed(2)} V ≤ ${zone} V (limite)`
       : `❌ Non conforme : Uc = ${r} Ω × ${iDelta} A = ${uc.toFixed(2)} V > ${zone} V (dépassement !)`;
+    
+    const message = `${compliantText} — ${schemeNormRef}`;
 
     setResult({
       compliant,
@@ -118,6 +124,19 @@ export default function EarthResistanceChecker() {
           </select>
         </div>
 
+        {/* Schéma (TN / TT) */}
+        <div className="flex items-center gap-3 mb-4">
+          <label className="text-sm text-slate-300">Schéma d'installation</label>
+          <select
+            value={scheme}
+            onChange={(e) => setScheme(e.target.value as 'TN' | 'TT')}
+            className="w-24 p-1 border border-emerald-800/40 bg-emerald-950/20 text-slate-200 placeholder:text-slate-500 focus:ring-emerald-500"
+          >
+            <option value="TN">TN (alimentation directe Terre)</option>
+            <option value="TT">TT (séparateur Terre-Neutre)</option>
+          </select>
+        </div>
+
         {/* Buttons */}
         <div className="flex gap-2 pt-4">
           <button
@@ -174,7 +193,7 @@ export default function EarthResistanceChecker() {
             <li>Un différentiel 30 mA assure une protection complémentaire renforcée des personnes</li>
             <li>Dans les circuits concernés, le déclenchement 30 mA doit être vérifié selon les règles NS 01-001</li>
             <li>Le test avec un Telluromètre valide l'efficacité réelle de la protection</li>
-            <li>La vérification de conformité de la prise de terre est obligatoire dans le schéma TT</li>
+            <li>La vérification de conformité de la prise de terre est obligatoire selon les règles NS 01-001 selon le schéma (TN ou TT)</li>
           </ul>
         </div>
       </div>

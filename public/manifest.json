@@ -2,9 +2,11 @@
     "name": "PROQUELEC CMS",
     "short_name": "PROQUELEC",
     "description": "Plateforme d'audit et d'expertise électrique PROQUELEC",
+    "lang": "fr",
+    "lang_wolof": "wo",
     "start_url": "/",
     "display": "standalone",
-    "background_color": "#ffffff",
+    "background_color": "#0d2a21",
     "theme_color": "#09264b",
     "categories": [
         "business",
@@ -31,8 +33,13 @@
             "sizes": "512x512",
             "type": "image/png",
             "form_factor": "wide",
-            "label": "PROQUELEC CMS Dashboard"
+            "label": "TABLEAU DE BORD PROQUELEC"
         }
     ],
-    "orientation": "portrait"
+    "orientation": "portrait",
+    "short_description": "Simulateur consommation énergétique & conformité NF",
+    "description_fr": "Plateforme d'audit et d'expertise électrique PROQUELEC",
+    "description_wo": "Fikirala yiw biit kala electronik PROQUELEC",
+    "theme_color": "#09264b",
+    "background_color": "#0d2a21"
 }

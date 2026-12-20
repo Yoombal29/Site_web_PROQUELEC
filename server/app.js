@@ -179,6 +179,24 @@ function createApp() {
     console.warn('[MODULE] Some legacy route files not available:', err.message);
   }
 
+  // Nouveau : API ouverte des normes
+  try {
+    const normeRouter = require('./routes/inline/norme');
+    app.use('/api/norme', normeRouter);
+    console.log('[ROUTE] Mounted /api/norme (open data norms)');
+  } catch (err) {
+    console.warn('[ROUTE] Failed to mount /api/norme:', err.message);
+  }
+
+  // ---- Chat routes (auth required) ----
+  try {
+    const { pool } = require('./core/database');
+    const { mountChatRoutes } = require('./routes/inline/chats');
+    mountChatRoutes(app, pool);
+  } catch (err) {
+    console.warn('[ROUTES] Chat routes not available:', err.message);
+  }
+
   // ---- Webhooks (no auth) ----
   const paymentService = require('./modules/payments/payments.service');
 

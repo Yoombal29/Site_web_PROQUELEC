@@ -9,7 +9,7 @@ const isLocalDevHost = () => {
   );
 };
 
-const SERVICE_WORKER_DISABLED = true;
+const SERVICE_WORKER_DISABLED = false;
 
 const clearServiceWorker = async () => {
   if (!('serviceWorker' in navigator)) return;

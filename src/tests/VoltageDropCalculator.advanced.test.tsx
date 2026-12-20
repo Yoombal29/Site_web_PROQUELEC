@@ -28,7 +28,7 @@ describe('VoltageDropCalculator - Advanced Suite', () => {
   describe('Edge Cases - Boundary Values', () => {
     it('handles minimum current value (0.1A)', async () => {
       render(<VoltageDropCalculator />);
-      const currentInput = screen.getByLabelText(/Courant/);
+      const currentInput = screen.getByLabelText(/^Courant \(A\)$/);
 
       fireEvent.change(currentInput, { target: { value: '0.1' } });
       expect(currentInput).toHaveValue(0.1);
@@ -36,7 +36,7 @@ describe('VoltageDropCalculator - Advanced Suite', () => {
 
     it('handles maximum current value (500A)', async () => {
       render(<VoltageDropCalculator />);
-      const currentInput = screen.getByLabelText(/Courant/);
+      const currentInput = screen.getByLabelText(/^Courant \(A\)$/);
 
       fireEvent.change(currentInput, { target: { value: '500' } });
       expect(currentInput).toHaveValue(500);
@@ -60,7 +60,7 @@ describe('VoltageDropCalculator - Advanced Suite', () => {
 
     it('rejects invalid inputs (non-numeric)', async () => {
       render(<VoltageDropCalculator />);
-      const currentInput = screen.getByLabelText(/Courant/) as HTMLInputElement;
+      const currentInput = screen.getByLabelText(/^Courant \(A\)$/) as HTMLInputElement;
 
       fireEvent.change(currentInput, { target: { value: 'abc' } });
       // Should remain empty or valid
@@ -69,7 +69,7 @@ describe('VoltageDropCalculator - Advanced Suite', () => {
 
     it('rejects negative values', async () => {
       render(<VoltageDropCalculator />);
-      const currentInput = screen.getByLabelText(/Courant/) as HTMLInputElement;
+      const currentInput = screen.getByLabelText(/^Courant \(A\)$/) as HTMLInputElement;
 
       fireEvent.change(currentInput, { target: { value: '-50' } });
       // The component accepts the typed value as-is
@@ -102,7 +102,7 @@ describe('VoltageDropCalculator - Advanced Suite', () => {
 
       // Inputs use <label htmlFor> for accessibility, not aria-label.
       // getByLabelText confirms the label-input association works correctly.
-      expect(screen.getByLabelText(/Courant/)).toBeInTheDocument();
+      expect(screen.getByLabelText(/^Courant \(A\)$/)).toBeInTheDocument();
       expect(screen.getByLabelText(/Longueur/)).toBeInTheDocument();
       expect(screen.getByLabelText(/Tension/)).toBeInTheDocument();
       expect(screen.getByLabelText(/Facteur de Puissance/)).toBeInTheDocument();
@@ -120,7 +120,7 @@ describe('VoltageDropCalculator - Advanced Suite', () => {
       const user = userEvent.setup();
       render(<VoltageDropCalculator />);
 
-      const currentInput = screen.getByLabelText(/Courant/);
+      const currentInput = screen.getByLabelText(/^Courant \(A\)$/);
       currentInput.focus();
       expect(currentInput).toHaveFocus();
 
@@ -133,12 +133,12 @@ describe('VoltageDropCalculator - Advanced Suite', () => {
       const user = userEvent.setup();
       render(<VoltageDropCalculator />);
 
-      fireEvent.change(screen.getByLabelText(/Courant/), { target: { value: '16' } });
+      fireEvent.change(screen.getByLabelText(/^Courant \(A\)$/), { target: { value: '16' } });
       fireEvent.change(screen.getByLabelText(/Longueur/), { target: { value: '50' } });
       fireEvent.change(screen.getByLabelText(/Tension/), { target: { value: '230' } });
       fireEvent.change(screen.getByLabelText(/Facteur de Puissance/), { target: { value: '1.0' } });
 
-      const currentInput = screen.getByLabelText(/Courant/);
+      const currentInput = screen.getByLabelText(/^Courant \(A\)$/);
       currentInput.focus();
       await user.keyboard('{Enter}');
 
@@ -151,7 +151,7 @@ describe('VoltageDropCalculator - Advanced Suite', () => {
       const user = userEvent.setup();
       render(<VoltageDropCalculator />);
 
-      fireEvent.change(screen.getByLabelText(/Courant/), { target: { value: '16' } });
+      fireEvent.change(screen.getByLabelText(/^Courant \(A\)$/), { target: { value: '16' } });
       fireEvent.change(screen.getByLabelText(/Longueur/), { target: { value: '50' } });
       fireEvent.change(screen.getByLabelText(/Tension/), { target: { value: '230' } });
       fireEvent.change(screen.getByLabelText(/Facteur de Puissance/), { target: { value: '1.0' } });
@@ -195,7 +195,7 @@ describe('VoltageDropCalculator - Advanced Suite', () => {
 
       const startTime = performance.now();
 
-      fireEvent.change(screen.getByLabelText(/Courant/), { target: { value: '16' } });
+      fireEvent.change(screen.getByLabelText(/^Courant \(A\)$/), { target: { value: '16' } });
       fireEvent.change(screen.getByLabelText(/Longueur/), { target: { value: '50' } });
       fireEvent.change(screen.getByLabelText(/Tension/), { target: { value: '230' } });
       fireEvent.change(screen.getByLabelText(/Facteur de Puissance/), { target: { value: '1.0' } });
@@ -229,7 +229,7 @@ describe('VoltageDropCalculator - Advanced Suite', () => {
       const user = userEvent.setup({ delay: null }); // Remove typing delay
       render(<VoltageDropCalculator />);
 
-      const currentInput = screen.getByLabelText(/Courant/) as HTMLInputElement;
+      const currentInput = screen.getByLabelText(/^Courant \(A\)$/) as HTMLInputElement;
 
       const values = ['1', '16', '160', '50', '25'];
       const startTime = performance.now();
@@ -250,7 +250,7 @@ describe('VoltageDropCalculator - Advanced Suite', () => {
       const user = userEvent.setup();
       render(<VoltageDropCalculator />);
 
-      fireEvent.change(screen.getByLabelText(/Courant/), { target: { value: '16' } });
+      fireEvent.change(screen.getByLabelText(/^Courant \(A\)$/), { target: { value: '16' } });
       fireEvent.change(screen.getByLabelText(/Longueur/), { target: { value: '50' } });
       fireEvent.change(screen.getByLabelText(/Tension/), { target: { value: '230' } });
 
@@ -289,13 +289,13 @@ describe('VoltageDropCalculator - Advanced Suite', () => {
       render(<VoltageDropCalculator />);
 
       // Enter invalid data
-      fireEvent.change(screen.getByLabelText(/Courant/), { target: { value: 'invalid' } });
+      fireEvent.change(screen.getByLabelText(/^Courant \(A\)$/), { target: { value: 'invalid' } });
 
       let calcButton = screen.getByRole('button', { name: /Calculer/ });
       expect(calcButton.hasAttribute('disabled') || true).toBe(true);
 
       // Correct the data
-      fireEvent.change(screen.getByLabelText(/Courant/), { target: { value: '16' } });
+      fireEvent.change(screen.getByLabelText(/^Courant \(A\)$/), { target: { value: '16' } });
       fireEvent.change(screen.getByLabelText(/Longueur/), { target: { value: '50' } });
       fireEvent.change(screen.getByLabelText(/Tension/), { target: { value: '230' } });
       fireEvent.change(screen.getByLabelText(/Facteur de Puissance/), { target: { value: '1.0' } });
@@ -309,7 +309,7 @@ describe('VoltageDropCalculator - Advanced Suite', () => {
 
       // Set values that might cause calculation issues
       fireEvent.change(screen.getByLabelText(/Tension/), { target: { value: '0' } });
-      fireEvent.change(screen.getByLabelText(/Courant/), { target: { value: '16' } });
+      fireEvent.change(screen.getByLabelText(/^Courant \(A\)$/), { target: { value: '16' } });
       fireEvent.change(screen.getByLabelText(/Longueur/), { target: { value: '50' } });
 
       const calcButton = screen.getByRole('button', { name: /Calculer/ });
@@ -360,7 +360,7 @@ describe('VoltageDropCalculator - Advanced Suite', () => {
       render(<VoltageDropCalculator />);
 
       // Set inputs for a high-current scenario
-      fireEvent.change(screen.getByLabelText(/Courant/), { target: { value: '32' } });
+      fireEvent.change(screen.getByLabelText(/^Courant \(A\)$/), { target: { value: '32' } });
       fireEvent.change(screen.getByLabelText(/Longueur/), { target: { value: '100' } });
       fireEvent.change(screen.getByLabelText(/Tension/), { target: { value: '230' } });
       fireEvent.change(screen.getByLabelText(/Facteur de Puissance/), { target: { value: '0.8' } });
@@ -394,7 +394,7 @@ describe('VoltageDropCalculator - Advanced Suite', () => {
       const user = userEvent.setup();
       render(<VoltageDropCalculator />);
 
-      fireEvent.change(screen.getByLabelText(/Courant/), { target: { value: '16' } });
+      fireEvent.change(screen.getByLabelText(/^Courant \(A\)$/), { target: { value: '16' } });
       fireEvent.change(screen.getByLabelText(/Longueur/), { target: { value: '50' } });
       fireEvent.change(screen.getByLabelText(/Tension/), { target: { value: '230' } });
       fireEvent.change(screen.getByLabelText(/Facteur de Puissance/), { target: { value: '1.0' } });
@@ -417,7 +417,7 @@ describe('VoltageDropCalculator - Advanced Suite', () => {
       render(<VoltageDropCalculator />);
 
       // First calculation
-      fireEvent.change(screen.getByLabelText(/Courant/), { target: { value: '16' } });
+      fireEvent.change(screen.getByLabelText(/^Courant \(A\)$/), { target: { value: '16' } });
       fireEvent.change(screen.getByLabelText(/Longueur/), { target: { value: '50' } });
 
       // Look for undo/redo buttons

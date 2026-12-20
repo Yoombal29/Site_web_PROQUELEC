@@ -86,13 +86,19 @@ export const RESISTIVITY_VALUES = {
  * @param ambientTemp - Temperature in °C
  * @returns Resistivity in Ω·mm²/m
  */
-export const getResistivity = (conductorType: string, ambientTemp: number): number => {
-  const rho20C = RESISTIVITY_VALUES.at20C[conductorType as keyof typeof RESISTIVITY_VALUES.at20C];
-
-  // Si température ambiante = 20°C, utiliser ρ_20°C directement
-  // Sinon, utiliser ρ_service_normal = 1.25 × ρ_20°C
-  return ambientTemp === 20 ? rho20C : rho20C * 1.25;
+export const getResistivity = (conductorType: string, _ambientTemp?: number): number => {
+  // Art. 525 : ρ1 est la résistivité en service normal, égale à 1,25 × ρ20°C,
+  // soit conventionnellement 0,023 Ω·mm²/m (Cu) et 0,037 Ω·mm²/m (Al).
+  // Valeurs normatives explicitées dans RESISTIVITY_VALUES.service.
+  return RESISTIVITY_VALUES.service[conductorType as keyof typeof RESISTIVITY_VALUES.service];
 };
+
+/**
+ * Coefficient b de l'article 525 : 2 pour un circuit monophasé, 1 pour un
+ * circuit triphasé équilibré. U0 est la tension phase-neutre.
+ */
+export const getVoltageDropFactor = (phaseSystem: 'single' | 'three'): number =>
+  phaseSystem === 'single' ? 2 : 1;
 
 /**
  * Check thermal compliance according to NS 01-001 Section 523
@@ -111,22 +117,50 @@ export const checkThermalCompliance = (
   conductorType: string,
   modeOfInstallation: string,
   ambientTemp: number,
-  insulationType: string,
-  numCircuits: number
-): { izCorrected: number, isCompliant: boolean } => {
+  _insulationType: string,
+  numCircuits: number,
+  harmonicRate = 0
+): { izCorrected: number, isCompliant: boolean, designCurrent: number, harmonicFactor: number } => {
 
   const izTable = BASE_IZ_VALUES[conductorType as keyof typeof BASE_IZ_VALUES]?.[S];
-  if (!izTable) return { izCorrected: 0, isCompliant: false };
+  if (!izTable) return { izCorrected: 0, isCompliant: false, designCurrent: I, harmonicFactor: 1 };
 
   const k1 = THERMAL_FACTORS.temperature[ambientTemp as keyof typeof THERMAL_FACTORS.temperature] || 1.00;
   const k2 = THERMAL_FACTORS.grouping[numCircuits as keyof typeof THERMAL_FACTORS.grouping] || 0.70;
   const k3 = THERMAL_FACTORS.installation[modeOfInstallation as keyof typeof THERMAL_FACTORS.installation] || 1.00;
 
-  const izCorrected = izTable * k1 * k2 * k3;
-  const isCompliant = izCorrected >= I;
+  // Art. 523.5.2 : facteur 0,84 dès que le neutre est chargé (harmoniques > 15 %).
+  const harmonicFactor = harmonicRate > 15 ? 0.84 : 1;
+  // Art. 524.2.2 : au-delà de 33 %, la section est calculée pour 1,45 × Ib.
+  const designCurrent = harmonicRate > 33 ? 1.45 * I : I;
 
-  return { izCorrected, isCompliant };
+  const izCorrected = izTable * k1 * k2 * k3 * harmonicFactor;
+  const isCompliant = izCorrected >= designCurrent;
+
+  return { izCorrected, isCompliant, designCurrent, harmonicFactor };
 };
+
+export type ProtectionType = 'breakerB' | 'breakerC' | 'breakerD' | 'fuseGG';
+
+/**
+ * Courant assurant le fonctionnement effectif I2 (art. 433.1).
+ */
+export const getTrippingCurrent = (In: number, protectionType: ProtectionType): number => {
+  if (protectionType === 'fuseGG') return In <= 16 ? 1.6 * In : 1.9 * In;
+  if (protectionType === 'breakerD') return 1.3 * In;
+  return 1.45 * In;
+};
+
+/**
+ * Coordination protection/canalisation (art. 433.1) : IB ≤ In ≤ Iz et I2 ≤ 1,45 × Iz.
+ */
+export const checkProtectionCoordination = (
+  IB: number,
+  In: number,
+  izCorrected: number,
+  protectionType: ProtectionType
+): boolean =>
+  IB <= In && In <= izCorrected && getTrippingCurrent(In, protectionType) <= 1.45 * izCorrected;
 
 /**
  * Validate if a section is normalized according to NS 01-001

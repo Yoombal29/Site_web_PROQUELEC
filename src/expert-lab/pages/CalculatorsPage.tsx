@@ -7,6 +7,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import jsPDF from "jspdf";
+import {
+  BASE_IZ_VALUES,
+  getResistivity,
+  getVoltageDropFactor,
+  getVoltageDropLimit,
+  checkThermalCompliance } from "@/utils/normativeConstants";
 import {
   Calculator, Zap, ShieldCheck, Activity, Loader2, AlertCircle, CheckCircle2, Info, RotateCcw, Table as TableIcon } from
 "lucide-react";
@@ -23,36 +30,36 @@ type CalculationResult = {
 };
 
 export default function CalculatorsPage() {
+  const [calcMode, setCalcMode] = useState("manual");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<CalculationResult | null>(null);
   const { toast } = useToast();
 
   // --- ÉTATS DU FORMULAIRE BUREAU D'ÉTUDE ---
-  const [calcMode, setCalcMode] = useState("manual");
-  const [supplyType, setSupplyType] = useState("type_a");
   const [current, setCurrent] = useState("16");
   const [voltage, setVoltage] = useState("230");
   const [length, setLength] = useState("50");
   const [section, setSection] = useState("2.5");
   const [material, setMaterial] = useState("copper");
   const [phaseType, setPhaseType] = useState("mono");
-  const [installationType, setInstallationType] = useState("lighting");
+  const installationType = "lighting";
   const [cosPhi, setCosPhi] = useState("1.0");
-  const [poseMode, setPoseMode] = useState("B1");
   const [ambientTemp, setAmbientTemp] = useState("30");
   const [insulation, setInsulation] = useState("PVC");
   const [circuitCount, setCircuitCount] = useState("1");
 
-  // --- BASE DE DONNÉES NORMATIVE TABLE 52C (Iz max en Ampères) ---
-  const TABLE_52C: unknown = {
-    "copper": {
-      "PR": { "1.5": 23, "2.5": 31, "4": 42, "6": 54, "10": 75, "16": 100, "25": 133, "35": 164, "50": 198, "70": 253, "95": 306, "120": 354, "150": 407 },
-      "PVC": { "1.5": 18.5, "2.5": 25, "4": 34, "6": 43, "10": 60, "16": 80, "25": 106, "35": 131, "50": 159, "70": 202, "95": 244, "120": 282, "150": 324 }
-    },
-    "aluminum": {
-      "PR": { "16": 77, "25": 102, "35": 126, "50": 153, "70": 195, "95": 236, "120": 274, "150": 315 },
-      "PVC": { "16": 62, "25": 82, "35": 101, "50": 123, "70": 156, "95": 188, "120": 218, "150": 251 }
-    }
+  const exportCertificate = () => {
+    if (!result) return;
+    const doc = new jsPDF();
+    doc.setFontSize(14);
+    doc.text("PROQUELEC - Rapport de calcul NS 01-001", 20, 25);
+    doc.setFontSize(10);
+    doc.text(`Chute de tension : ${result.voltage_drop} V (${result.percentage} %)`, 20, 45);
+    doc.text(`Limite admissible : ${result.norm_reference}`, 20, 55);
+    doc.text(`Courant admissible Iz : ${result.iz_calculated} A`, 20, 65);
+    doc.text(`Formule : ${result.formula}`, 20, 75);
+    doc.text(`Verdict : ${result.status}`, 20, 85);
+    doc.save("rapport-calcul-proquelec.pdf");
   };
 
   const resetFields = () => {
@@ -74,47 +81,43 @@ export default function CalculatorsPage() {
         const temp = parseFloat(ambientTemp);
         const nCircuits = parseInt(circuitCount);
 
-        if (isNaN(I) || isNaN(V) || isNaN(L) || isNaN(S)) throw new Error("Champs invalides");
+        if (isNaN(I) || isNaN(V) || isNaN(L) || isNaN(S) || isNaN(cos) || cos <= 0 || cos > 1) {
+          throw new Error("Champs invalides");
+        }
+        if (insulation !== 'PVC') {
+          throw new Error("Tables Iz indisponibles pour cet isolant — utiliser PVC 70 °C (art. 523)");
+        }
 
-        // 1. CALCUL CHUTE DE TENSION (ΔU)
+        // Chute de tension selon l'article 525 : b = 2 (mono), b = 1 (tri), U0 phase-neutre.
         const sin = Math.sqrt(1 - Math.pow(cos, 2));
-        const rho = material === "copper" ? 0.023 : 0.037;
-        const lambda = 0.00008; // 0.08 mOhm/m
-
-        const b = phaseType === "mono" ? 2 : Math.sqrt(3);
+        const rho = getResistivity(material);
+        const lambda = 0.00008;
+        const b = getVoltageDropFactor(phaseType === "mono" ? "single" : "three");
         const deltaU = b * (rho * L / S * cos + lambda * L * sin) * I;
         const percentage = deltaU / V * 100;
 
-        const limit = installationType === "lighting" ? 3 : 5;
-        const status = percentage > limit ? "WARNING" : "NOMINAL";
-
-        // 2. CALCUL THERMIQUE (Iz) - TABLE 52C
-        const izBase = TABLE_52C[material][insulation][section] || 0;
-
-        // Facteurs de correction (K) simplifiés
-        const kTemp = insulation === "PVC" ? Math.sqrt((70 - temp) / 40) : Math.sqrt((90 - temp) / 60);
-        const kGroup = 1 / Math.sqrt(nCircuits); // Approximation BE
-        const izCorrected = izBase * kTemp * kGroup;
+        // Limite du tableau 52V (type A par défaut) avec majoration au-delà de 100 m.
+        const limit = getVoltageDropLimit('A', installationType === "lighting" ? "lighting" : "other", L) * 100;
+        const thermal = checkThermalCompliance(I, S, material, "B1", temp, insulation, nCircuits);
+        const status = percentage > limit || !thermal.isCompliant ? "WARNING" : "NOMINAL";
 
         setResult({
           voltage_drop: deltaU.toFixed(2),
           percentage: percentage.toFixed(2),
-          formula: phaseType === "mono" ?
-          "ΔU = 2 × [ (ρ·L/S)·cosφ + (λ·L)·sinφ ] × Ib" :
-          "ΔU = √3 × [ (ρ·L/S)·cosφ + (λ·L)·sinφ ] × Ib",
-          norm_reference: "NS 01-001 § 523-525 / UTE C 15-105",
+          formula: `ΔU = ${b} × [ (ρ·L/S)·cosφ + (λ·L)·sinφ ] × Ib`,
+          norm_reference: `NS 01-001 § 433, 523-525 — limite ${limit.toFixed(1)} %`,
           status,
           iz_required: I.toString(),
-          iz_calculated: izCorrected.toFixed(1),
-          is_thermal_ok: izCorrected >= I
+          iz_calculated: thermal.izCorrected.toFixed(1),
+          is_thermal_ok: thermal.isCompliant
         });
 
-        if (status === "WARNING" || izCorrected < I) {
-          toast({ title: "ALERTE BUREAU D'ÉTUDE", description: "Non-conformité détectée !", variant: "destructive" });
+        if (status === "WARNING") {
+          toast({ title: "ALERTE BUREAU D'ÉTUDE", description: "Non-conformité détectée aux articles 523/525.", variant: "destructive" });
         } else {
-          toast({ title: "Calcul BE Terminé", description: "Conformité UTE C 15-105 établie." });
+          toast({ title: "Calcul NS 01-001 terminé", description: "Conformité vérifiée selon les articles 523 et 525." });
         }
-      } catch (e) {
+      } catch {
         toast({ title: "Erreur", description: "Données incorrectes.", variant: "destructive" });
       } finally {
         setLoading(false);
@@ -136,7 +139,7 @@ export default function CalculatorsPage() {
               Suite de <span className="text-primary tracking-normal">Calcul Technique</span>
             </h1>
             <Badge variant="outline" className="mt-1 border-border text-muted-foreground bg-secondary/30 uppercase text-[9px] font-bold tracking-wider">
-              Normes UTE C 15-105 v7.5 - Certifié
+              NS 01-001 — Conformité calculée (art. 523-525)
             </Badge>
           </div>
         </div>
@@ -204,7 +207,7 @@ export default function CalculatorsPage() {
                       <div className="space-y-2"><Label className="text-[10px] uppercase font-black text-muted-foreground">Isolant</Label>
                         <Select value={insulation} onValueChange={setInsulation}>
                           <SelectTrigger className="glass h-12 text-foreground"><SelectValue /></SelectTrigger>
-                          <SelectContent className="glass"><SelectItem value="PVC">PVC (70°C)</SelectItem><SelectItem value="PR">PR / EPR (90°C)</SelectItem></SelectContent>
+                          <SelectContent className="glass"><SelectItem value="PVC">PVC (70 °C — tables 52H/52J)</SelectItem></SelectContent>
                         </Select>
                       </div>
                     </div>
@@ -225,17 +228,17 @@ export default function CalculatorsPage() {
               <TabsContent value="table_ref" className="animate-in slide-in-from-right-4 duration-500">
                 <div className="space-y-6">
                   <div className="p-4 bg-blue-500/10 border border-blue-500/20 rounded-xl">
-                    <p className="text-[10px] font-mono text-blue-400 flex items-center gap-2"><Info className="w-3 h-3" /> Extraction de la Table 52C (IB admissible pour Pose Méthode C / 3 Cond. Chargés)</p>
+                    <p className="text-[10px] font-mono text-blue-400 flex items-center gap-2"><Info className="w-3 h-3" /> Courants admissibles de base — PVC 70 °C, pose B1 (art. 523, tableaux 52H/52J)</p>
                   </div>
                   <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-                    {Object.entries(TABLE_52C.copper.PR).map(([s, val]: unknown) =>
+                    {Object.entries(BASE_IZ_VALUES.copper).map(([s, val]: unknown) =>
                     <div key={s} className="p-4 bg-secondary/50 border border-border rounded-xl flex flex-col items-center group hover:border-primary/40 transition-all">
                         <span className="text-[10px] font-bold text-muted-foreground uppercase mb-1">{s} mm²</span>
                         <span className="text-xl font-bold text-primary leading-none">{val}A</span>
                       </div>
                     )}
                   </div>
-                  <p className="text-[8px] uppercase opacity-30 text-center font-mono">Valeurs normatives NS 01-001 § 523. PR (90°C), Cuivre.</p>
+                  <p className="text-[8px] uppercase opacity-30 text-center font-mono">Valeurs normatives NS 01-001 § 523. Cuivre, PVC 70 °C, pose B1, 30 °C.</p>
                 </div>
               </TabsContent>
             </Tabs>
@@ -292,7 +295,7 @@ export default function CalculatorsPage() {
                   </div>
                 </div>
 
-                <Button className="w-full h-12 bg-white/5 hover:bg-white/10 text-foreground font-black text-[10px] uppercase tracking-widest rounded-xl border border-white/5 shadow-xl transition-all">Télécharger le certificat .PDF</Button>
+                <Button onClick={exportCertificate} className="w-full h-12 bg-white/5 hover:bg-white/10 text-foreground font-black text-[10px] uppercase tracking-widest rounded-xl border border-white/5 shadow-xl transition-all">Télécharger le rapport .PDF</Button>
               </CardContent>
             </Card> :
 
