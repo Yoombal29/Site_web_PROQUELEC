@@ -29,7 +29,13 @@ export default defineConfig(async ({ mode }) => {
         '@dnd-kit/core',
         '@dnd-kit/sortable',
         '@dnd-kit/utilities',
+        'react-i18next',
       ],
+    },
+    build: {
+      rollupOptions: {
+        external: ['react-i18next'],
+      },
     },
   };
 });
