@@ -1,0 +1,19 @@
+{
+  "generatedAt": "2026-12-20T02:00:00.025Z",
+  "periodType": "daily",
+  "format": "pdf",
+  "data": {
+    "totalEvents": 0,
+    "totalViews": 0,
+    "uniqueSessions": 0,
+    "avgLoadTime": 0,
+    "topPages": [],
+    "deviceStats": [],
+    "countryStats": [],
+    "eventsByType": [],
+    "dailyStats": []
+  },
+  "summary": {
+    "message": "Rapport PROQUELEC - à remplir par l'extraction API réelle"
+  }
+}
