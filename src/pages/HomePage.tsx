@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
+import { useEffect } from "react";
 import { useGlobalHeader } from '@/components/MainLayout';
 
 const platformCards = [
@@ -98,7 +99,12 @@ function PlatformCard({ icon: Icon, title, desc, href, index }: typeof platformC
 }
 
 export default function HomePage() {
-  useGlobalHeader().setHide(true);
+  const { setHide } = useGlobalHeader();
+
+  useEffect(() => {
+    setHide(true);
+  }, [setHide]);
+
   return (
     <div className="min-h-screen bg-slate-950 flex flex-col">
       <SEO

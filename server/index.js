@@ -1484,7 +1484,10 @@ async function initDB() {
     `CREATE TABLE IF NOT EXISTS public.theme_settings (id INTEGER PRIMARY KEY DEFAULT 1, primary_color TEXT, secondary_color TEXT, accent_color TEXT, background_color TEXT, text_color TEXT, font_family TEXT, footer_background_url TEXT)`,
   );
   await pool.query(
-    `CREATE TABLE IF NOT EXISTS public.pages (id SERIAL PRIMARY KEY, title TEXT, slug TEXT UNIQUE, content TEXT, content_raw TEXT, content_blocks JSONB, structure_json JSONB, design_options JSONB, security_level TEXT DEFAULT 'public', immutable BOOLEAN DEFAULT false, is_published BOOLEAN DEFAULT false, categories TEXT[], tags TEXT[], author TEXT, excerpt TEXT, meta_description TEXT, meta_keywords TEXT, meta_robots TEXT DEFAULT 'index,follow', featured_image TEXT, template TEXT DEFAULT 'default', show_hero BOOLEAN DEFAULT true, show_footer BOOLEAN DEFAULT true, custom_css TEXT, custom_js TEXT, header_html TEXT, footer_html TEXT, hero_title TEXT, hero_subtitle TEXT, hero_background_image TEXT, hero_cta_text TEXT, hero_cta_link TEXT, published_at TIMESTAMP, workflow_status TEXT DEFAULT 'draft', status TEXT DEFAULT 'draft', publish_date TIMESTAMP, unpublish_date TIMESTAMP, reading_time INTEGER DEFAULT 0, theme_config JSONB, draft_json JSONB, builder_revision INTEGER DEFAULT 0, builder_content_hash TEXT, version INTEGER DEFAULT 1, created_at TIMESTAMP DEFAULT NOW(), updated_at TIMESTAMP DEFAULT NOW())`,
+    `CREATE TABLE IF NOT EXISTS public.pages (id SERIAL PRIMARY KEY, title TEXT, slug TEXT UNIQUE, content TEXT, content_raw TEXT, content_blocks JSONB, structure_json JSONB, design_options JSONB, security_level TEXT DEFAULT 'public', immutable BOOLEAN DEFAULT false, is_published BOOLEAN DEFAULT false, categories TEXT[], tags TEXT[], author TEXT, excerpt TEXT, meta_description TEXT, meta_keywords TEXT, meta_robots TEXT DEFAULT 'index,follow', featured_image TEXT, template TEXT DEFAULT 'default', show_hero BOOLEAN DEFAULT true, show_footer BOOLEAN DEFAULT true, custom_css TEXT, custom_js TEXT, header_html TEXT, footer_html TEXT, hero_title TEXT, hero_subtitle TEXT, hero_background_image TEXT, hero_cta_text TEXT, hero_cta_link TEXT, published_at TIMESTAMP, workflow_status TEXT DEFAULT 'draft', status TEXT DEFAULT 'draft', publish_date TIMESTAMP, unpublish_date TIMESTAMP, reading_time INTEGER DEFAULT 0, menu_order INTEGER DEFAULT 0, theme_config JSONB, draft_json JSONB, builder_revision INTEGER DEFAULT 0, builder_content_hash TEXT, version INTEGER DEFAULT 1, created_at TIMESTAMP DEFAULT NOW(), updated_at TIMESTAMP DEFAULT NOW())`,
+  );
+  await pool.query(
+    'ALTER TABLE public.pages ADD COLUMN IF NOT EXISTS menu_order INTEGER DEFAULT 0',
   );
 
   // Check and insert initial pages
@@ -1530,6 +1533,29 @@ async function initDB() {
   );
   await pool.query(
     `CREATE TABLE IF NOT EXISTS public.quick_links (id SERIAL PRIMARY KEY, title TEXT, description TEXT, url TEXT, icon_name TEXT, display_order INTEGER DEFAULT 0, is_active BOOLEAN DEFAULT true)`,
+  );
+  await pool.query(
+    `CREATE TABLE IF NOT EXISTS public.menu_items (
+      id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+      title TEXT NOT NULL,
+      url TEXT NOT NULL,
+      target TEXT DEFAULT '_self',
+      parent_id UUID REFERENCES public.menu_items(id),
+      menu_order INTEGER DEFAULT 0,
+      is_active BOOLEAN DEFAULT true,
+      menu_type TEXT DEFAULT 'main',
+      icon TEXT,
+      label TEXT,
+      linked_page_id UUID,
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      updated_at TIMESTAMPTZ DEFAULT NOW()
+    )`,
+  );
+  await pool.query(
+    'ALTER TABLE public.menu_items ADD COLUMN IF NOT EXISTS linked_page_id UUID',
+  );
+  await pool.query(
+    `CREATE TABLE IF NOT EXISTS public.users (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), email TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'user', is_active BOOLEAN DEFAULT true, created_at TIMESTAMPTZ DEFAULT NOW())`,
   );
 
   // Create admin user if not exists

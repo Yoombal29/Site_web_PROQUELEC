@@ -28,6 +28,23 @@ interface HeroBannerProps {
 ───────────────────────────────────────────────────────── */
 const ROTATING_WORDS = ["Sécurité", "Qualité", "Performance", "Conformité"];
 
+const DEFAULT_SLIDES = [
+  {
+    id: 'default-hero',
+    badge: 'Excellence normative électrique',
+    title: "L'excellence électrique au Sénégal",
+    subtitle:
+      "PROQUELEC accompagne les ménages, professionnels et collectivités pour des installations électriques sûres, conformes et durables.",
+    description: '',
+    background_url: '',
+    cta_text: 'Découvrir PROQUELEC',
+    cta_link: '/about',
+    secondary_cta_text: 'Nous contacter',
+    secondary_cta_link: '/contact',
+    display_order: 0,
+  },
+] as const;
+
 const RotatingWord = () => {
   const [index, setIndex] = useState(0);
   const [visible, setVisible] = useState(true);
@@ -70,7 +87,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   accentColor = "#f59e0b",
 }) => {
   const { data: dbSlides, isLoading } = useHomeSlides();
-  const slides = propSlides || dbSlides;
+  const slides =
+    propSlides && propSlides.length > 0
+      ? propSlides
+      : dbSlides && dbSlides.length > 0
+        ? dbSlides
+        : DEFAULT_SLIDES;
 
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true });
   const [selectedIndex, setSelectedIndex] = useState(0);

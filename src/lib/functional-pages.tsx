@@ -194,14 +194,6 @@ export const FUNCTIONAL_PAGE_DEFINITIONS: FunctionalPageDefinition[] = [
     component: lazyDefault(() => import('@/pages/ComparaisonNormesPage')),
   },
   {
-    slug: 'outils',
-    title: 'Outils',
-    description: 'Plateforme publique des outils techniques PROQUELEC',
-    route: '/outils',
-    securityLevel: 'public',
-    component: lazyDefault(() => import('@/pages/ToolsPlatform')),
-  },
-  {
     slug: 'showroom',
     title: 'Showroom Technique',
     description: 'Showroom public des realisations et demonstrations techniques',

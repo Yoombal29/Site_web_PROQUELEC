@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,12 +27,15 @@ type CalculationResult = {
   iz_required?: string;
   iz_calculated?: string;
   is_thermal_ok?: boolean;
+  section_used?: string;
+  voltage_drop_limit?: string;
 };
 
 export default function CalculatorsPage() {
   const [calcMode, setCalcMode] = useState("manual");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<CalculationResult | null>(null);
+  const [calculationError, setCalculationError] = useState('');
   const { toast } = useToast();
 
   // --- ÉTATS DU FORMULAIRE BUREAU D'ÉTUDE ---
@@ -42,7 +45,8 @@ export default function CalculatorsPage() {
   const [section, setSection] = useState("2.5");
   const [material, setMaterial] = useState("copper");
   const [phaseType, setPhaseType] = useState("mono");
-  const installationType = "lighting";
+  const [installationType, setInstallationType] = useState<'lighting' | 'other'>('lighting');
+  const [alimentationType, setAlimentationType] = useState<'A' | 'B'>('A');
   const [cosPhi, setCosPhi] = useState("1.0");
   const [ambientTemp, setAmbientTemp] = useState("30");
   const [insulation, setInsulation] = useState("PVC");
@@ -56,75 +60,112 @@ export default function CalculatorsPage() {
     doc.setFontSize(10);
     doc.text(`Chute de tension : ${result.voltage_drop} V (${result.percentage} %)`, 20, 45);
     doc.text(`Limite admissible : ${result.norm_reference}`, 20, 55);
-    doc.text(`Courant admissible Iz : ${result.iz_calculated} A`, 20, 65);
-    doc.text(`Formule : ${result.formula}`, 20, 75);
-    doc.text(`Verdict : ${result.status}`, 20, 85);
+    doc.text(`Section retenue : ${result.section_used} mm²`, 20, 65);
+    doc.text(`Courant admissible Iz : ${result.iz_calculated} A`, 20, 75);
+    doc.text(`Formule : ${result.formula}`, 20, 85);
+    doc.text(`Verdict : ${result.status}`, 20, 95);
     doc.save("rapport-calcul-proquelec.pdf");
   };
 
   const resetFields = () => {
     setCurrent("16");setVoltage("230");setLength("50");setSection("2.5");
+    setMaterial("copper");setPhaseType("mono");setCalcMode("manual");setInsulation("PVC");
     setCosPhi("1.0");setAmbientTemp("30");setCircuitCount("1");
     setResult(null);
+    setCalculationError('');
+    setInstallationType('lighting');
+    setAlimentationType('A');
     toast({ title: "Réinitialisation", description: "Tous les paramètres ont été remis à zéro." });
   };
 
   const calculate = () => {
+    setCalculationError('');
     setLoading(true);
     setTimeout(() => {
       try {
-        const I = parseFloat(current);
-        const V = parseFloat(voltage);
-        const L = parseFloat(length);
-        const S = parseFloat(section);
-        const cos = parseFloat(cosPhi);
-        const temp = parseFloat(ambientTemp);
-        const nCircuits = parseInt(circuitCount);
+        const I = Number(current);
+        const V = Number(voltage);
+        const L = Number(length);
+        const S = Number(section);
+        const cos = Number(cosPhi);
+        const temp = Number(ambientTemp);
+        const nCircuits = Number(circuitCount);
 
-        if (isNaN(I) || isNaN(V) || isNaN(L) || isNaN(S) || isNaN(cos) || cos <= 0 || cos > 1) {
-          throw new Error("Champs invalides");
+        if (![I, V, L, S, cos, temp, nCircuits].every(Number.isFinite) ||
+          I <= 0 || V <= 0 || L < 0 || S <= 0 || cos <= 0 || cos > 1 ||
+          temp <= 0 || !Number.isInteger(nCircuits) || nCircuits < 1) {
+          throw new Error('Vérifiez les valeurs : courant, tension, section et cos φ doivent être valides.');
+        }
+        if (![30, 35, 40, 45, 50, 55, 60].includes(temp)) {
+          throw new Error('Choisissez une température de 30, 35, 40, 45, 50, 55 ou 60 °C (valeurs disponibles dans la table).');
         }
         if (insulation !== 'PVC') {
-          throw new Error("Tables Iz indisponibles pour cet isolant — utiliser PVC 70 °C (art. 523)");
+          throw new Error('Les tables disponibles couvrent uniquement l’isolant PVC 70 °C.');
         }
 
-        // Chute de tension selon l'article 525 : b = 2 (mono), b = 1 (tri), U0 phase-neutre.
-        const sin = Math.sqrt(1 - Math.pow(cos, 2));
+        const limit = getVoltageDropLimit(alimentationType, installationType, L) * 100;
         const rho = getResistivity(material);
-        const lambda = 0.00008;
-        const b = getVoltageDropFactor(phaseType === "mono" ? "single" : "three");
-        const deltaU = b * (rho * L / S * cos + lambda * L * sin) * I;
-        const percentage = deltaU / V * 100;
+        if (!Number.isFinite(rho)) throw new Error('Matériau de conducteur non reconnu.');
 
-        // Limite du tableau 52V (type A par défaut) avec majoration au-delà de 100 m.
-        const limit = getVoltageDropLimit('A', installationType === "lighting" ? "lighting" : "other", L) * 100;
-        const thermal = checkThermalCompliance(I, S, material, "B1", temp, insulation, nCircuits);
-        const status = percentage > limit || !thermal.isCompliant ? "WARNING" : "NOMINAL";
+        const b = getVoltageDropFactor(phaseType === 'mono' ? 'single' : 'three');
+        const sin = Math.sqrt(1 - Math.pow(cos, 2));
+        const evaluateSection = (candidate: number) => {
+          const drop = b * (rho * L / candidate * cos + 0.00008 * L * sin) * I;
+          const percent = drop / V * 100;
+          const thermalResult = checkThermalCompliance(I, candidate, material, 'B1', temp, insulation, nCircuits);
+          return { drop, percent, thermalResult };
+        };
 
-        setResult({
-          voltage_drop: deltaU.toFixed(2),
-          percentage: percentage.toFixed(2),
-          formula: `ΔU = ${b} × [ (ρ·L/S)·cosφ + (λ·L)·sinφ ] × Ib`,
-          norm_reference: `NS 01-001 § 433, 523-525 — limite ${limit.toFixed(1)} %`,
+        let selectedSection = S;
+        if (calcMode === 'auto') {
+          const sections = Object.keys(BASE_IZ_VALUES[material as keyof typeof BASE_IZ_VALUES] ?? {})
+            .map(Number)
+            .filter(Number.isFinite)
+            .sort((a, b) => a - b);
+          const recommended = sections.find((candidate) => {
+            const candidateResult = evaluateSection(candidate);
+            return candidateResult.thermalResult.isCompliant && candidateResult.percent <= limit;
+          });
+          selectedSection = recommended ?? sections[sections.length - 1] ?? S;
+          setSection(String(selectedSection));
+        }
+
+        const { drop, percent, thermalResult } = evaluateSection(selectedSection);
+        const status = percent > limit || !thermalResult.isCompliant ? 'WARNING' : 'NOMINAL';
+        const nextResult: CalculationResult = {
+          voltage_drop: drop.toFixed(2),
+          percentage: percent.toFixed(2),
+          formula: 'ΔU = ' + b + ' × [ (ρ·L/S)·cosφ + (λ·L)·sinφ ] × Ib',
+          norm_reference: 'NS 01-001 § 525 — limite ' + limit.toFixed(1) + ' %',
           status,
           iz_required: I.toString(),
-          iz_calculated: thermal.izCorrected.toFixed(1),
-          is_thermal_ok: thermal.isCompliant
-        });
+          iz_calculated: thermalResult.izCorrected.toFixed(1),
+          is_thermal_ok: thermalResult.isCompliant,
+          section_used: String(selectedSection),
+          voltage_drop_limit: limit.toFixed(1),
+        };
+        setResult(nextResult);
 
-        if (status === "WARNING") {
-          toast({ title: "ALERTE BUREAU D'ÉTUDE", description: "Non-conformité détectée aux articles 523/525.", variant: "destructive" });
+        if (status === 'WARNING') {
+          toast({
+            title: 'Vérification à reprendre',
+            description: calcMode === 'auto'
+              ? 'Aucune section des tables disponibles ne respecte simultanément les critères calculés.'
+              : 'La section saisie dépasse la limite de chute de tension ou ne satisfait pas le contrôle thermique.',
+            variant: 'destructive',
+          });
         } else {
-          toast({ title: "Calcul NS 01-001 terminé", description: "Conformité vérifiée selon les articles 523 et 525." });
+          toast({ title: 'Calcul terminé', description: 'La section retenue satisfait les contrôles affichés.' });
         }
-      } catch {
-        toast({ title: "Erreur", description: "Données incorrectes.", variant: "destructive" });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'Impossible de calculer avec ces données.';
+        setCalculationError(message);
+        toast({ title: 'Données à vérifier', description: message, variant: 'destructive' });
       } finally {
         setLoading(false);
       }
-    }, 600);
+    }, 200);
   };
-
   return (
     <div className="min-h-screen bg-background p-6 space-y-6 relative overflow-hidden font-sans">
 
@@ -168,7 +209,7 @@ export default function CalculatorsPage() {
                       <Label className="text-[10px] uppercase font-black text-muted-foreground ml-1">Mode de Calcul</Label>
                       <Select value={calcMode} onValueChange={setCalcMode}>
                         <SelectTrigger className="glass h-12 border-white/10 bg-black/40 text-foreground"><SelectValue /></SelectTrigger>
-                        <SelectContent className="glass"><SelectItem value="manual">Calcul manuel (section connue)</SelectItem><SelectItem value="auto">Optimisation automatique Iz</SelectItem></SelectContent>
+                        <SelectContent className="glass"><SelectItem value="manual">Calcul manuel (section connue)</SelectItem><SelectItem value="auto">Dimensionnement automatique</SelectItem></SelectContent>
                       </Select>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
@@ -177,11 +218,15 @@ export default function CalculatorsPage() {
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2"><Label className="text-[10px] uppercase font-black text-muted-foreground">L (Mètres)</Label><Input type="number" value={length} onChange={(e) => setLength(e.target.value)} className="glass h-12 text-foreground" /></div>
-                      <div className="space-y-2"><Label className="text-[10px] uppercase font-black text-muted-foreground">Section mm²</Label>
-                        <Select value={section} onValueChange={setSection}>
+                      <div className="space-y-2">
+                        <Label className="text-[10px] uppercase font-black text-muted-foreground">
+                          {calcMode === 'auto' ? 'Section calculée automatiquement' : 'Section mm²'}
+                        </Label>
+                        <Select value={section} onValueChange={setSection} disabled={calcMode === 'auto'}>
                           <SelectTrigger className="glass h-12 text-foreground"><SelectValue /></SelectTrigger>
                           <SelectContent className="glass">{[1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120, 150].map((s) => <SelectItem key={s} value={s.toString()}>{s} mm²</SelectItem>)}</SelectContent>
                         </Select>
+                        {calcMode === 'auto' && <p className="text-[10px] text-muted-foreground">La plus petite section disponible satisfaisant les deux contrôles sera retenue.</p>}
                       </div>
                     </div>
                     <div className="space-y-2">
@@ -190,6 +235,28 @@ export default function CalculatorsPage() {
                         <SelectTrigger className="glass h-12 text-foreground"><SelectValue /></SelectTrigger>
                         <SelectContent className="glass"><SelectItem value="copper">Cuivre (ρ = 0.023 Ω·mm²/m)</SelectItem><SelectItem value="aluminum">Aluminium (ρ = 0.037 Ω·mm²/m)</SelectItem></SelectContent>
                       </Select>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label className="text-[10px] uppercase font-black text-muted-foreground">Circuit</Label>
+                        <Select value={installationType} onValueChange={(value) => setInstallationType(value as 'lighting' | 'other')}>
+                          <SelectTrigger className="glass h-12 text-foreground"><SelectValue /></SelectTrigger>
+                          <SelectContent className="glass">
+                            <SelectItem value="lighting">Éclairage</SelectItem>
+                            <SelectItem value="other">Autres usages</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-[10px] uppercase font-black text-muted-foreground">Alimentation</Label>
+                        <Select value={alimentationType} onValueChange={(value) => setAlimentationType(value as 'A' | 'B')}>
+                          <SelectTrigger className="glass h-12 text-foreground"><SelectValue /></SelectTrigger>
+                          <SelectContent className="glass">
+                            <SelectItem value="A">Réseau public (A)</SelectItem>
+                            <SelectItem value="B">Poste / TGBT (B)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
                     </div>
                   </div>
 
@@ -221,6 +288,7 @@ export default function CalculatorsPage() {
                       </Button>
                       <Button variant="outline" size="icon" onClick={resetFields} className="h-14 w-14 rounded-xl border-border bg-card hover:bg-secondary transition-colors text-muted-foreground"><RotateCcw className="w-5 h-5" /></Button>
                     </div>
+                    {calculationError && <p role="alert" className="text-sm text-destructive">{calculationError}</p>}
                   </div>
                 </div>
               </TabsContent>
@@ -290,6 +358,8 @@ export default function CalculatorsPage() {
                     </div>
                   </div>
                   <div className="p-4 bg-secondary rounded-xl border border-border text-[10px] text-center space-y-1">
+                    <p className="font-bold text-foreground">Section retenue : {result.section_used} mm²</p>
+                    <p className="text-muted-foreground">Limite de chute de tension : {result.voltage_drop_limit} %</p>
                     <p className="text-muted-foreground font-bold uppercase">Courant admissible calculé : <span className="text-primary">{result.iz_calculated}A</span></p>
                     <p className="text-[9px] opacity-60 italic">{result.formula}</p>
                   </div>

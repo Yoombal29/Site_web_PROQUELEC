@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSearchParams } from "react-router-dom";
 import {
-  History, Target, ShieldCheck, Award, Lightbulb,
+  History, Target, ShieldCheck, Award, Lightbulb, Calculator,
   Building2, CheckCircle2, Download, Eye,
   Globe, Scale, Handshake, FileText, ArrowRight,
   Users2, Landmark, PieChart, Briefcase, Zap, BookOpen, Check, Settings
@@ -13,6 +13,7 @@ import { SEO } from "@/components/SEO";
 import { ScrollToTopButton } from "@/components/ScrollToTopButton";
 import { cn } from "@/lib/utils";
 import { useGlobalHeader } from "@/components/MainLayout";
+import { InternationalPartnersContent } from "@/pages/InternationalPartnersPage";
 
 type AboutSection = 'presentation' | 'governance' | 'activities' | 'information' | 'formation' | 'international' | 'edito' | 'association';
 
@@ -96,6 +97,44 @@ const SectionPresentation = () => {
           </li>
         </ul>
       </div>
+    </div>
+  );
+};
+
+const SectionEdito = () => {
+  return (
+    <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700 max-w-4xl mx-auto">
+      <div className="text-center mb-12">
+        <h3 className="text-3xl font-black text-slate-900 tracking-tighter uppercase">
+          Édito
+        </h3>
+        <p className="text-lg text-slate-500 max-w-2xl mx-auto">
+          L’édito de PROQUELEC rappelle notre engagement pour une énergie sûre, accessible et conforme aux normes.
+        </p>
+      </div>
+
+      <article className="rounded-3xl border border-slate-200 bg-white p-8 md:p-10 shadow-sm">
+        <div className="flex items-start gap-5">
+          <FileText className="h-10 w-10 shrink-0 text-blue-600" />
+          <div className="space-y-5 text-slate-600 leading-relaxed">
+            <p>
+              Depuis sa création, PROQUELEC œuvre pour promouvoir la qualité des installations électriques intérieures
+              au Sénégal. Cette mission repose sur une conviction simple : la sécurité électrique doit être une priorité
+              pour tous, quels que soient les usages et les ressources.
+            </p>
+            <p>
+              Grâce à l’engagement de ses experts bénévoles, PROQUELEC accompagne les ménages, les professionnels,
+              les collectivités et les autorités dans la compréhension, la mise en conformité et la sécurisation des
+              installations électriques.
+            </p>
+            <p>
+              Notre action s’inscrit dans une coopération nationale, sous-régionale et internationale. Elle vise à
+              partager les bonnes pratiques, renforcer les compétences et contribuer durablement à une culture de la
+              sécurité électrique.
+            </p>
+          </div>
+        </div>
+      </article>
     </div>
   );
 };
@@ -497,64 +536,17 @@ const SectionFormation = () => {
   );
 };
 
-const SectionInternational = () => {
-  const internationalPartners = [
-    { name: "FISUEL", category: "Fédération sectorielle", active: true, description: "Fédération internationale pour la sécurité électrique en environnement urbain" },
-    { name: "GTA", category: "Technique", active: true, description: "Groupement technique d'appui au Sénégal et sous-région" },
-    { name: "ECOWAS Centre for Renewable Energy", category: "Régional", active: true, description: "Centre sous-régional pour les énergies renouvelables" },
-    { name: "Agence Sénégalaise de l'Énergie (ASEN)", category: "National", active: true, description: "Structure étatique sénégalaise pour la gestion de l'énergie" },
-    { name: "Université Cheikh Anta Diop", category: "Académique", active: true, description: "Formation universitaire en génie électrique" },
-    { name: "CEDEAO", category: "Organisation régionale", active: true, description: "Communauté économique des États de l'Afrique de l'Ouest" },
-    { name: "UEMOA", category: "Organisation régionale", active: true, description: "Union économique et monétaire ouest-africaine" },
-  ];
-
-  return (
-    <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700 max-w-4xl mx-auto">
-      <div className="text-center mb-12">
-        <h3 className="text-3xl font-black text-slate-900 tracking-tighter uppercase">
-          International
-        </h3>
-        <p className="text-lg text-slate-500 max-w-2xl mx-auto">
-          PROQUELEC collabore avec des partenaires régionaux et internationaux pour partager les bonnes pratiques en matière de conformité électrique et de sécurité des installations.
-        </p>
-      </div>
-
-      <div className="grid md:grid-cols-2 gap-6">
-        <div className="p-6 bg-white rounded-lg border border-slate-200">
-          <h4 className="font-bold text-blue-600 mb-3">Partenariats Internationaux</h4>
-          <div className="space-y-3">
-            {internationalPartners.map((partner) => (
-              <div key={partner.name} className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-full bg-proqblue/10 flex items-center justify-center shrink-0">
-                  {partner.name.substring(0, 2).toUpperCase()}
-                </div>
-                <div>
-                  <h5 className="font-medium text-slate-900">{partner.name}</h5>
-                  <p className="text-xs text-slate-500 font-medium">{partner.category}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="p-6 bg-white rounded-lg border border-slate-200">
-          <h4 className="font-bold text-blue-600 mb-3">Projets Régionaux Mémorables</h4>
-          <p className="text-slate-600 leading-relaxed">
-            PROQUELEC participe à des projets régionaux de renforcement des capacités dans le domaine de l'électrique, dans le cadre de la CEDEAO et de l'UEMOA.
-          </p>
-          <p className="mt-4 text-sm text-slate-500">
-            <strong>Mission Douala-Cameroun (27-28 octobre 2015) :</strong> Mission de renforcement technique avec FISUEL à Douala, Cameroun. Collaborations GTA pour la formation des inspecteurs et la diffusion des normes NS 01-001 dans la sous-région.
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-};
+const SectionInternational = () => <InternationalPartnersContent />;
 
 // --- Main Page ---
 
 export default function AboutPage() {
-  useGlobalHeader().setHide(true);
+  const { setHide } = useGlobalHeader();
+
+  useEffect(() => {
+    setHide(true);
+  }, [setHide]);
+
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeSection, setActiveSection] = useState<AboutSection>('presentation');
 

@@ -80,7 +80,7 @@ const PremiumPaywall: React.FC<PremiumPaywallProps> = ({ toolName, toolId, onBac
           ) : (
             <Button
               onClick={() => {
-                sessionStorage.setItem('redirectAfterLogin', '/outils');
+                sessionStorage.setItem('redirectAfterLogin', '/expert-lab');
                 window.location.href = '/connexion';
               }}
               className="w-full h-12 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-black rounded-xl text-base shadow-xl shadow-emerald-500/20 transition-all active:scale-95"

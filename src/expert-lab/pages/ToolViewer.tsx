@@ -1,7 +1,11 @@
+import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { freeApps, premiumApps } from '@/data/applications-catalog';
+import { freeApps, premiumApps, internalApps } from '@/data/applications-catalog';
+import { usePremiumAccess } from '@/hooks/usePremiumAccess';
+import { useUserRole } from '@/hooks/useUserRole';
+import PremiumPaywall from '@/components/tools/PremiumPaywall';
 import YEAISenegal from '@/components/tools/YEAISenegal';
 import VoltageDropCalculator from '@/components/tools/VoltageDropCalculator';
 import ConsumptionCalculator from '@/components/tools/ConsumptionCalculator';
@@ -20,13 +24,17 @@ import ElectricalUnitConverter from '@/components/tools/ElectricalUnitConverter'
 import LightingCalculator from '@/components/tools/LightingCalculator';
 import OperationalToolSuite, { hasOperationalTool } from '@/components/tools/OperationalToolSuite';
 
-const allApps = [...freeApps, ...premiumApps];
+const allApps = [...freeApps, ...premiumApps, ...internalApps];
 
 export default function ToolViewer() {
   const { toolId } = useParams<{ toolId: string }>();
   const navigate = useNavigate();
+  const { hasPremium, isLoading: isLoadingPremium } = usePremiumAccess();
+  const { role, isLoading: isLoadingRole } = useUserRole();
+  const [demoToolId, setDemoToolId] = useState<string | null>(null);
 
   const app = allApps.find((a) => a.id === toolId);
+  const canViewInternalTools = role === 'admin' || role === 'superadmin' || role === 'secondary_admin';
 
   if (!app) {
     return (
@@ -38,6 +46,44 @@ export default function ToolViewer() {
             <ArrowLeft className="w-4 h-4 mr-2" />
             Retour au Hub
           </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (isLoadingPremium || isLoadingRole) {
+    return (
+      <div className="min-h-screen bg-[#111827] flex items-center justify-center">
+        <div className="animate-spin w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  if (app.category === 'internal' && !canViewInternalTools) {
+    return (
+      <div className="min-h-screen bg-[#111827] flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-white mb-4">Accès réservé</h1>
+          <p className="text-slate-400 mb-6">Cet outil interne est réservé aux administrateurs.</p>
+          <Button onClick={() => navigate('/expert-lab')} variant="outline" className="border-slate-600 text-slate-300">
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Retour au Hub
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (app.category === 'premium' && !hasPremium && demoToolId !== toolId) {
+    return (
+      <div className="min-h-screen bg-[#111827]">
+        <div className="container mx-auto px-4 md:px-6 py-6">
+          <PremiumPaywall
+            toolName={app.title}
+            toolId={app.id}
+            onBack={() => navigate('/expert-lab')}
+            onTryDemo={() => setDemoToolId(app.id)}
+          />
         </div>
       </div>
     );
@@ -64,7 +110,7 @@ export default function ToolViewer() {
       case 'dimensionnement-solaire':
         return <SolarSizingTool />;
       case 'calcul-puissance':
-        return <OperationalToolSuite toolId="calcul-puissance" />;
+        return <OperationalToolSuite toolId="calcul-puissance" demoMode={demoToolId === toolId} />;
       case 'generateur-devis':
         return <QuoteGenerator />;
       case 'faq-normes':
@@ -81,7 +127,7 @@ export default function ToolViewer() {
         return <LightingCalculator />;
       default:
         if (hasOperationalTool(toolId)) {
-          return <OperationalToolSuite toolId={toolId} />;
+          return <OperationalToolSuite toolId={toolId} demoMode={demoToolId === toolId} />;
         }
         return (
           <div className="text-center py-20">

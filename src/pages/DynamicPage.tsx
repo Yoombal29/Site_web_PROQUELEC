@@ -15,7 +15,6 @@ import {
 } from '@/lib/functional-page-structure';
 import { createHtmlCraftStructure } from '@/lib/craft-html-structure';
 import HomePage from './HomePage';
-import ToolsPlatform from './ToolsPlatform';
 import Showroom from './Showroom';
 import Documents from './Documents';
 import Events from './Events';
@@ -97,7 +96,6 @@ const PAGE_ALIASES: Record<string, string> = {
 const SPECIAL_FALLBACK_PAGES: Record<string, ComponentType> = {
   home: HomePage,
   about: AboutPage,
-  outils: ToolsPlatform,
   showroom: Showroom,
   documents: Documents,
   events: Events,
@@ -201,7 +199,12 @@ function isCraftJsStructure(data: unknown): data is Record<string, unknown> {
  */
 
 const DynamicPageComponent: React.FC = () => {
-  useGlobalHeader().setHide(true);
+  const { setHide } = useGlobalHeader();
+
+  useEffect(() => {
+    setHide(true);
+  }, [setHide]);
+
   const { slug: paramSlug } = useParams<{ slug: string }>();
   const location = useLocation();
   const navigate = useNavigate();

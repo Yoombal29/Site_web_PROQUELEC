@@ -22,6 +22,8 @@ import { useEcommerceStore } from '@/stores/ecommerce.store';
 
 // Lazy-loaded pages
 const DynamicPage = lazy(() => import('./pages/DynamicPage'));
+const AboutPage = lazy(() => import('./pages/About'));
+const HomePage = lazy(() => import('./pages/HomePage'));
 const BlogPost = lazy(() => import('./pages/BlogPost'));
 const Documents = lazy(() => import('./pages/Documents'));
 const Events = lazy(() => import('./pages/Events'));
@@ -35,7 +37,6 @@ const PartnerDashboard = lazy(() => import('./pages/admin/PartnerDashboard'));
 const SchemaBuilder = lazy(() => import('./pages/SchemaBuilder'));
 const RubriqueSelectorPage = lazy(() => import('./pages/RubriqueSelectorPage'));
 const Showroom = lazy(() => import('./pages/Showroom'));
-const ToolsPlatform = lazy(() => import('./pages/ToolsPlatform'));
 const ObservatoirePage = lazy(() => import('./pages/observatoire/ObservatoirePage'));
 const GEDPage = lazy(() => import('./pages/GEDPage'));
 const SubscriptionPage = lazy(() => import('./pages/SubscriptionPage'));
@@ -164,7 +165,7 @@ const AppContent = () => {
           { path: '/blog', element: <ConstructionPage /> },
           { path: '/blog/:slug', element: <ConstructionPage /> },
           { path: '/contact', element: <ConstructionPage /> },
-           { path: '/outils', element: <></> },
+           { path: '/outils', element: <Navigate to="/expert-lab" replace /> },
           { path: '/showroom', element: <ConstructionPage /> },
           { path: '/legal', element: <ConstructionPage /> },
           ...((dynamicRoutes as DynamicRoute[])?.map((route) => ({
@@ -176,8 +177,8 @@ const AppContent = () => {
       } else {
         // Mode normal : routes complètes
         routes.push(
-          { path: '/', element: <DynamicPage /> },
-          { path: '/about', element: <DynamicPage /> },
+          { path: '/', element: <HomePage /> },
+          { path: '/about', element: <AboutPage /> },
           { path: '/utilite-publique', element: <DynamicPage /> },
           { path: '/formation-certification', element: <DynamicPage /> },
           { path: '/normes-ressources', element: <DynamicPage /> },
@@ -268,10 +269,7 @@ const AppContent = () => {
               />
             ),
           },
-          {
-            path: '/outils',
-            element: <FunctionalBuilderRoute slug="outils" title="Outils" fallback={<ToolsPlatform />} />,
-          },
+          { path: '/outils', element: <Navigate to="/expert-lab" replace /> },
           {
             path: '/showroom',
             element: (

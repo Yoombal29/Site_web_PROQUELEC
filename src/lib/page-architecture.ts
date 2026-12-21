@@ -271,12 +271,12 @@ export const PAGE_ARCHITECTURE_MATRIX: PageArchitectureEntry[] = [
     priority: 'maintain',
   },
   {
-    route: '/outils',
-    slug: 'outils',
-    title: 'Plateforme outils',
-    category: 'hybrid',
-    editor: 'God Builder + ToolsPlatform.tsx',
-    hint: 'Logique outils en TSX ; bandeaux marketing en Builder.',
+    route: '/expert-lab',
+    slug: 'expert-lab',
+    title: 'Expert Lab',
+    category: 'react',
+    editor: 'Expert Lab Index.tsx',
+    hint: 'Hub unifié des outils, modules experts et applications professionnelles.',
     priority: 'maintain',
   },
   {

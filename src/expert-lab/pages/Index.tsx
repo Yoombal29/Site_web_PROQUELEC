@@ -129,7 +129,7 @@ const EXPERT_MODULES: Module[] = [
 const publicCatalogApps = [...freeApps, ...premiumApps];
 const fullCatalogApps = [...freeApps, ...premiumApps, ...internalApps];
 
-type PageCategory = 'all' | 'ia' | 'expert' | 'gratuit' | 'premium';
+type PageCategory = 'all' | 'ia' | 'expert' | 'gratuit' | 'premium' | 'internal';
 
 export default function Index() {
   const navigate = useNavigate();
@@ -156,6 +156,7 @@ export default function Index() {
     const allApps = (canViewInternalTools ? fullCatalogApps : publicCatalogApps).map(applyOverrides);
     if (activeCategory === 'gratuit') return allApps.filter((a) => a.category === 'free');
     if (activeCategory === 'premium') return allApps.filter((a) => a.category === 'premium');
+    if (activeCategory === 'internal') return allApps.filter((a) => a.category === 'internal');
     if (activeCategory === 'all') return allApps;
     return [];
   }, [activeCategory, canViewInternalTools]);
@@ -175,7 +176,14 @@ export default function Index() {
       filteredCatalogApps.forEach((a) => allGroups.add(a.group));
       return Array.from(allGroups);
     }
-    const key = activeCategory === 'gratuit' ? 'free' : activeCategory === 'premium' ? 'premium' : null;
+    const key =
+      activeCategory === 'gratuit'
+        ? 'free'
+        : activeCategory === 'premium'
+          ? 'premium'
+          : activeCategory === 'internal'
+            ? 'internal'
+            : null;
     if (key) return appGroups[key as keyof typeof appGroups] || [];
     return [];
   }, [activeCategory, filteredCatalogApps]);
@@ -228,7 +236,7 @@ export default function Index() {
 
     if (app.category === 'premium' && !hasPremium && !isLoadingPremium) {
       trackEvent({ toolId: app.id, toolName: app.title, action: 'premium_blocked' });
-      // Premium access required; navigation omitted.
+      navigate(`/expert-lab/outils/${app.id}`);
       return;
     }
 
@@ -276,13 +284,6 @@ export default function Index() {
       default:
         return null;
     }
-  };
-
-  const isCardInCurrentCategory = (app: ProquelecApp): boolean => {
-    if (activeCategory === 'all') return true;
-    if (activeCategory === 'gratuit') return app.category === 'free';
-    if (activeCategory === 'premium') return app.category === 'premium';
-    return false;
   };
 
   const handleModuleClick = (module: Module) => {
@@ -431,14 +432,21 @@ export default function Index() {
                 >
                   <Crown className="w-3.5 h-3.5 md:w-4 md:h-4" />
                   PREMIUM
-                  {canViewInternalTools && (
-                    <span className="ml-1 text-[9px] opacity-60">+{catalogAppCounts.internal} int.</span>
-                  )}
                 </button>
+                {canViewInternalTools && (
+                  <button
+                    onClick={() => { setActiveCategory('internal'); setActiveGroup(null); }}
+                    className={`flex-1 sm:flex-none px-4 md:px-6 py-2.5 md:py-3 rounded-lg md:rounded-xl text-xs md:text-sm font-black transition-all flex items-center justify-center gap-1.5 md:gap-2 whitespace-nowrap ${activeCategory === 'internal' ? 'bg-blue-500 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5 md:w-4 md:h-4" />
+                    INTERNE
+                    <span className="text-[9px] opacity-70">{catalogAppCounts.internal}</span>
+                  </button>
+                )}
               </div>
 
               {/* Search bar (visible for catalog categories) */}
-              {(activeCategory === 'all' || activeCategory === 'gratuit' || activeCategory === 'premium') && (
+              {(activeCategory === 'all' || activeCategory === 'gratuit' || activeCategory === 'premium' || activeCategory === 'internal') && (
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                   <input
@@ -452,7 +460,7 @@ export default function Index() {
               )}
 
               {/* Group filters (for catalog) */}
-              {(activeCategory === 'all' || activeCategory === 'gratuit' || activeCategory === 'premium') && currentGroups.length > 0 && (
+              {(activeCategory === 'all' || activeCategory === 'gratuit' || activeCategory === 'premium' || activeCategory === 'internal') && currentGroups.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 md:gap-2 overflow-x-auto pb-2 -mx-1 px-1 scrollbar-hide">
                   <button
                     onClick={() => setActiveGroup(null)}
@@ -474,7 +482,7 @@ export default function Index() {
             </div>
 
             {/* Recent tools */}
-            {(activeCategory === 'all' || activeCategory === 'gratuit' || activeCategory === 'premium') && recentApps.length > 0 && (
+            {(activeCategory === 'all' || activeCategory === 'gratuit' || activeCategory === 'premium' || activeCategory === 'internal') && recentApps.length > 0 && (
               <div className="mb-8">
                 <h3 className="text-sm font-bold text-emerald-400 uppercase tracking-widest mb-3 flex items-center gap-2">
                   <RotateCcw className="w-3.5 h-3.5" />
@@ -617,7 +625,7 @@ export default function Index() {
             )}
 
             {/* ─── OUTILS CATALOG ─── */}
-            {(activeCategory === 'all' || activeCategory === 'gratuit' || activeCategory === 'premium') && (
+            {(activeCategory === 'all' || activeCategory === 'gratuit' || activeCategory === 'premium' || activeCategory === 'internal') && (
               <div id="catalogue-outils" className="mb-10">
                 {activeCategory === 'all' && (
                   <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
@@ -704,7 +712,7 @@ export default function Index() {
             )}
 
             {/* ─── COUNTER ─── */}
-            {(activeCategory === 'all' || activeCategory === 'gratuit' || activeCategory === 'premium') && getSearchableApps.length > 0 && (
+            {(activeCategory === 'all' || activeCategory === 'gratuit' || activeCategory === 'premium' || activeCategory === 'internal') && getSearchableApps.length > 0 && (
               <div className="mt-8 text-center">
                 <p className="text-slate-500 text-sm">
                   <span className="text-emerald-400 font-bold">
