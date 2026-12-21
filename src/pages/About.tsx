@@ -602,7 +602,7 @@ export default function AboutPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 flex flex-col font-sans">
+    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
       <SEO
         title="Découvrir PROQUELEC - Histoire, Vision et Engagement"
         description="Plongez au cœur de PROQUELEC. Découvrez notre histoire depuis 1995, notre vision pour le Sénégal et l'équipe qui certifie votre sécurité."
@@ -629,7 +629,7 @@ export default function AboutPage() {
 
         {/* Sticky Nav Sub-menu */}
         <div className="sticky top-[var(--effective-header-height,110px)] z-[40] mt-[-80px] flex justify-center px-4 w-full">
-          <div className="bg-white/90 backdrop-blur-xl border border-white/40 shadow-2xl shadow-blue-900/5 rounded-full p-2 max-w-full overflow-hidden">
+          <div className="bg-white border border-slate-200 shadow-2xl shadow-blue-900/10 rounded-full p-2 max-w-full overflow-hidden">
             <div className="flex items-center gap-1 md:gap-2 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none'] px-1">
               {sections.map((section) => {
                 const isActive = activeSection === section.id;
@@ -654,7 +654,7 @@ export default function AboutPage() {
         </div>
 
         {/* Main Content */}
-        <div className="pt-12">
+        <div className="container mx-auto max-w-7xl px-4 md:px-6 pt-16 md:pt-20">
           {renderContent()}
         </div>
       </main>

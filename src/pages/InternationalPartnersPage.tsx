@@ -400,7 +400,7 @@ export function InternationalPartnersContent() {
   );
 
   return (
-    <section className="w-full space-y-16 md:space-y-24 animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <section className="relative z-10 w-full pt-24 space-y-16 md:space-y-24 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="relative overflow-hidden rounded-[2.5rem] bg-slate-950 px-6 py-14 md:px-12 md:py-20 text-white shadow-[0_30px_90px_-35px_rgba(15,23,42,.7)]">
         <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(circle at 20% 20%, #2563eb 0, transparent 35%), radial-gradient(circle at 85% 70%, #f59e0b 0, transparent 30%)' }} />
         <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.035)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.035)_1px,transparent_1px)] bg-[size:34px_34px]" />
