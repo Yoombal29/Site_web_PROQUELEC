@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSearchParams } from "react-router-dom";
+import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 import {
   History, Target, ShieldCheck, Award, Lightbulb, Calculator,
   Building2, CheckCircle2, Download, Eye,
   Globe, Scale, Handshake, FileText, ArrowRight,
-  Users2, Landmark, PieChart, Briefcase, Zap, BookOpen, Check, Settings
+  Users2, Landmark, PieChart, Briefcase, Zap, BookOpen, Check, Settings, GraduationCap
 } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -14,8 +17,52 @@ import { ScrollToTopButton } from "@/components/ScrollToTopButton";
 import { cn } from "@/lib/utils";
 import { useGlobalHeader } from "@/components/MainLayout";
 import { InternationalPartnersContent } from "@/pages/InternationalPartnersPage";
+import { UsefulToolsSection } from "@/components/about/UsefulTools";
 
-type AboutSection = 'presentation' | 'governance' | 'activities' | 'information' | 'formation' | 'international' | 'edito' | 'association';
+const delegationCoverage = [
+  {
+    id: 'DRCO',
+    name: 'Délégation Régionale Centre-Ouest',
+    shortName: 'DRCO',
+    description: 'Intervention régionale autour du centre-ouest du Sénégal.',
+    coordinates: [14.15, -16.07] as [number, number],
+    color: '#2563eb',
+  },
+  {
+    id: 'DRCE',
+    name: 'Délégation Régionale Centre-Est',
+    shortName: 'DRCE',
+    description: 'Intervention régionale autour du centre-est du Sénégal.',
+    coordinates: [13.77, -13.67] as [number, number],
+    color: '#10b981',
+  },
+  {
+    id: 'DRN',
+    name: 'Délégation Régionale Nord',
+    shortName: 'DRN',
+    description: 'Intervention régionale dans le nord du Sénégal.',
+    coordinates: [16.02, -16.49] as [number, number],
+    color: '#f59e0b',
+  },
+  {
+    id: 'DRS',
+    name: 'Délégation Régionale Sud',
+    shortName: 'DRS',
+    description: 'Intervention régionale dans le sud du Sénégal.',
+    coordinates: [12.58, -16.27] as [number, number],
+    color: '#a855f7',
+  },
+] as const;
+
+const delegationIcon = (color: string) =>
+  L.divIcon({
+    className: 'delegation-marker',
+    html: `<span style="display:block;width:22px;height:22px;border-radius:999px;background:${color};border:4px solid white;box-shadow:0 5px 18px rgba(15,23,42,.45)"></span>`,
+    iconSize: [22, 22],
+    iconAnchor: [11, 11],
+  });
+
+type AboutSection = 'presentation' | 'governance' | 'activities' | 'information' | 'formation' | 'international' | 'edito' | 'association' | 'outils';
 
 interface SectionConfig {
   id: AboutSection;
@@ -31,6 +78,7 @@ const sections: SectionConfig[] = [
   { id: 'activities', label: 'Nos Activités', icon: Zap },
   { id: 'information', label: 'L\'Information', icon: BookOpen },
   { id: 'formation', label: 'La Formation', icon: Users2 },
+  { id: 'outils', label: 'Outils utiles', icon: Settings },
   { id: 'international', label: 'International', icon: Globe }
 ];
 
@@ -38,64 +86,62 @@ const sections: SectionConfig[] = [
 
 const SectionPresentation = () => {
   return (
-    <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700 max-w-4xl mx-auto">
-      <div className="space-y-6 text-center">
-        <h3 className="text-4xl font-black text-slate-900 tracking-tighter uppercase">
-          À propos de <span className="text-blue-600">PROQUELEC</span>
+    <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700 max-w-6xl mx-auto">
+      <div className="text-center max-w-4xl mx-auto">
+        <p className="text-xs font-black uppercase tracking-[0.22em] text-blue-700">Présentation institutionnelle</p>
+        <h3 className="mt-4 text-4xl md:text-5xl font-black tracking-tight text-slate-950">
+          À propos de <span className="text-blue-700">PROQUELEC</span>
         </h3>
-        <p className="text-xl text-slate-600 leading-relaxed font-light">
-          PROQUELEC est une association à but non lucratif régie par la loi n° 68-08 du 26 mars 1968 et établie en 1995. Elle vise à promouvoir la qualité des équipements et des installations électriques dans les bâtiments neufs et anciens.
+        <p className="mt-6 text-lg leading-8 text-slate-600">
+          Association sénégalaise à but non lucratif régie par la loi n° 68-08 du 26 mars 1968,
+          PROQUELEC a été établie en 1995 pour promouvoir la qualité des équipements et des
+          installations électriques dans les bâtiments neufs et anciens.
         </p>
       </div>
 
-      <div className="bg-slate-50 rounded-[2rem] p-10 border border-slate-100">
-        <h4 className="text-2xl font-bold text-slate-900 mb-6 flex items-center gap-3">
-          <Target className="w-8 h-8 text-blue-600" />
-          Champ d'action
-        </h4>
-        <p className="text-slate-600 leading-relaxed mb-0">
-          Son champ d’action couvre les habitations, les bâtiments artisanaux, industriels, agricoles, ainsi que les établissements recevant du public et des travailleurs, tels que les marchés, hôtels, écoles, établissements sanitaires et bureaux.
-        </p>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {[
+          ['1995', 'Année de création'],
+          ['30+', 'Années d’expérience'],
+          ['4', 'Intervention dans toutes les délégations DRCO, DRCE, DRN et DRS'],
+          ['10 000+', 'Formations dispensées'],
+        ].map(([value, label]) => (
+          <div key={label} className="rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-sm">
+            <p className="text-3xl md:text-4xl font-black text-blue-700">{value}</p>
+            <p className="mt-2 text-xs md:text-sm font-bold text-slate-600">{label}</p>
+          </div>
+        ))}
       </div>
 
-      <div className="bg-white shadow-xl shadow-slate-200/50 rounded-[2rem] p-10 border border-slate-100 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/10 rounded-full blur-[80px] group-hover:bg-amber-500/20 transition-all duration-700"></div>
-        <h4 className="text-2xl font-bold text-slate-900 mb-8 flex items-center gap-3 relative z-10">
-          <ShieldCheck className="w-8 h-8 text-amber-500" />
-          L’installation électrique de qualité se caractérise par :
-        </h4>
-        <ul className="space-y-6 relative z-10">
-          <li className="flex items-start gap-4">
-            <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-1">
-              <Check className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-slate-700 leading-relaxed">
-                <strong className="text-slate-900">Son aptitude</strong> à assurer correctement le fonctionnement des appareils et machines qu’elle alimente.
-              </p>
-            </div>
-          </li>
-          <li className="flex items-start gap-4">
-            <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-1">
-              <Check className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-slate-700 leading-relaxed">
-                <strong className="text-slate-900">Sa capacité</strong> à garantir la sécurité des personnes et la conservation des biens, c’est-à-dire à éliminer les risques d’électrocution et d’incendie.
-              </p>
-            </div>
-          </li>
-          <li className="flex items-start gap-4">
-            <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-1">
-              <Check className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-slate-700 leading-relaxed">
-                <strong className="text-slate-900">Sa conception</strong>, sa réalisation et son utilisation économiques.
-              </p>
-            </div>
-          </li>
-        </ul>
+      <div className="grid lg:grid-cols-[1fr_1.15fr] gap-6">
+        <article className="rounded-[2rem] bg-slate-950 p-8 md:p-10 text-white">
+          <Target className="h-9 w-9 text-blue-300" />
+          <h4 className="mt-6 text-2xl font-black">Notre champ d’action</h4>
+          <p className="mt-4 leading-7 text-slate-300">
+            Habitations, bâtiments artisanaux, industriels et agricoles, ainsi que les établissements
+            recevant du public ou des travailleurs : marchés, hôtels, écoles, établissements sanitaires
+            et bureaux.
+          </p>
+        </article>
+        <article className="rounded-[2rem] border border-slate-200 bg-white p-8 md:p-10">
+          <ShieldCheck className="h-9 w-9 text-blue-700" />
+          <h4 className="mt-6 text-2xl font-black text-slate-950">Une installation électrique de qualité</h4>
+          <div className="mt-6 grid gap-4">
+            {[
+              ['Performance', 'Assurer correctement le fonctionnement des appareils et machines.'],
+              ['Sécurité', 'Protéger les personnes et les biens contre les risques d’électrocution et d’incendie.'],
+              ['Économie', 'Concevoir, réaliser et utiliser l’installation de façon économique.'],
+            ].map(([title, description]) => (
+              <div key={title} className="flex gap-4 rounded-2xl bg-slate-50 p-4">
+                <Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+                <div>
+                  <p className="font-black text-slate-900">{title}</p>
+                  <p className="mt-1 text-sm leading-6 text-slate-600">{description}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </article>
       </div>
     </div>
   );
@@ -141,68 +187,226 @@ const SectionEdito = () => {
 
 const SectionAssociation = () => {
   return (
-    <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700 max-w-4xl mx-auto">
-      <div className="text-center mb-12">
-        <h3 className="text-3xl font-black text-slate-900 tracking-tighter uppercase">L'Association PROQUELEC</h3>
-        <p className="text-lg text-slate-500 max-w-2xl mx-auto">
-          Fondée en 1995, PROQUELEC œuvre pour la promotion de la qualité des installations électriques intérieures au Senegal. Association à but non lucratif, elle mobilise des experts bénévoles pour accompagner professionnels et particuliers.
+    <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700 max-w-6xl mx-auto">
+      <div className="text-center max-w-4xl mx-auto">
+        <p className="text-xs font-black uppercase tracking-[0.22em] text-blue-700">L’association</p>
+        <h3 className="mt-4 text-4xl md:text-5xl font-black tracking-tight text-slate-950">
+          Une institution au service de la sécurité électrique
+        </h3>
+        <p className="mt-6 text-lg leading-8 text-slate-600">
+          Fondée en 1995, PROQUELEC est une association sans but lucratif qui mobilise des experts
+          bénévoles pour accompagner les professionnels, les ménages, les institutions et les partenaires.
         </p>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-6">
-        <div className="p-6 bg-white rounded-lg border border-slate-200">
-          <h4 className="font-bold text-blue-600 mb-3">Mission</h4>
-          <p className="text-slate-600 leading-relaxed">
-            Promouvoir la qualité des installations électriques intérieures, assurer la sécurité des usagers et accompagner la profession électrique vers des pratiques conformes aux normes en vigueur.
-          </p>
-        </div>
-        <div className="p-6 bg-white rounded-lg border border-slate-200">
-          <h4 className="font-bold text-blue-600 mb-3">Vision</h4>
-          <p className="text-slate-600 leading-relaxed">
-            Devenir la référence sénégalaise de la conformité électrique, reconnue pour son expertise, son intégrité et son engagement pour l'accès à une énergie sûre pour tous.
-          </p>
-        </div>
+      <div className="grid md:grid-cols-3 gap-5">
+        {[
+          ['Statut juridique', 'Association à but non lucratif'],
+          ['Référence légale', 'Loi n° 68-08 du 26 mars 1968'],
+          ['Siège', 'Immeuble Coumba Castel, Dakar'],
+        ].map(([title, value]) => (
+          <article key={title} className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+            <p className="text-xs font-black uppercase tracking-widest text-blue-700">{title}</p>
+            <p className="mt-3 text-lg font-black text-slate-950">{value}</p>
+          </article>
+        ))}
       </div>
 
-      <div className="mt-8 p-6 bg-slate-50 rounded-lg border border-slate-200">
-        <h4 className="font-bold text-blue-600 mb-3">Histoire</h4>
-        <p className="text-slate-600">
-          Créée en 1995, PROQUELEC s'est progressivement imposée comme un acteur clé du contrôle et de la conformité des installations électriques au Senegal. Depuis 1996, le projet COSSUEL structure les activités d'inspection et de certification.
-        </p>
+      <div className="grid lg:grid-cols-2 gap-6">
+        <article className="rounded-[2rem] bg-blue-700 p-8 md:p-10 text-white">
+          <Building2 className="h-9 w-9 text-blue-100" />
+          <h4 className="mt-6 text-2xl font-black">Mission</h4>
+          <p className="mt-4 leading-7 text-blue-50">
+            Promouvoir la qualité des équipements et des installations électriques, garantir une meilleure
+            sécurité des usagers et accompagner la profession vers des pratiques conformes aux normes.
+          </p>
+        </article>
+        <article className="rounded-[2rem] border border-slate-200 bg-white p-8 md:p-10">
+          <ShieldCheck className="h-9 w-9 text-blue-700" />
+          <h4 className="mt-6 text-2xl font-black text-slate-950">Vision</h4>
+          <p className="mt-4 leading-7 text-slate-600">
+            Faire du Sénégal une référence de la sécurité électrique et de la conformité, avec une action
+            nationale, sous-régionale et internationale fondée sur l’expertise, l’intégrité et l’intérêt général.
+          </p>
+        </article>
       </div>
+
+      <article className="rounded-[2rem] border border-slate-200 bg-slate-50 p-8 md:p-10">
+        <h4 className="text-2xl font-black text-slate-950">Identité institutionnelle</h4>
+        <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            ['Nom complet', 'PROQUELEC — Promotion de la Qualité des Installations Électriques Intérieures'],
+            ['Année', '1995'],
+            ['NINEA', '0191403 0B9'],
+            ['Site', 'www.proquelec.sn'],
+          ].map(([label, value]) => (
+            <div key={label} className="rounded-2xl bg-white p-4 border border-slate-200">
+              <p className="text-xs font-black uppercase tracking-widest text-slate-500">{label}</p>
+              <p className="mt-2 text-sm font-bold leading-6 text-slate-800">{value}</p>
+            </div>
+          ))}
+        </div>
+      </article>
     </div>
   );
 };
 
 const SectionGovernance = () => {
   return (
-    <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700 max-w-4xl mx-auto">
-      <div className="text-center mb-12">
-        <h3 className="text-3xl font-black text-slate-900 tracking-tighter uppercase">Gouvernance</h3>
-        <p className="text-lg text-slate-500 max-w-2xl mx-auto">
-          La gouvernance de PROQUELEC est assurée par un comité d'experts élus, représentant la profession électrique, l'administration publique et la société civile. Le fonctionnement est transparent et conforme aux statuts de l'association.
+    <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700 max-w-6xl mx-auto">
+      <div className="text-center max-w-4xl mx-auto">
+        <p className="text-xs font-black uppercase tracking-[0.22em] text-blue-700">Gouvernance</p>
+        <h3 className="mt-4 text-4xl md:text-5xl font-black tracking-tight text-slate-950">
+          Une gouvernance claire, élue et opérationnelle
+        </h3>
+        <p className="mt-6 text-lg leading-8 text-slate-600">
+          PROQUELEC rassemble les acteurs clés du secteur électrique sénégalais au sein d’un Conseil
+          d’Administration élu, appuyé par une direction exécutive et des commissions techniques.
         </p>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-6">
-        <div className="p-6 bg-white rounded-lg border border-slate-200">
-          <h4 className="font-bold text-blue-600 mb-3">Composition du Bureau</h4>
-          <ul className="space-y-4 text-slate-600">
-            <li>Président : Électricien senior avec 20 ans d'expérience</li>
-            <li>Vice-Président : Responsable qualité énergie</li>
-            <li>Trésorier : Comptable agréé</li>
-            <li>Secrétaire : Coordinateur des opérations techniques</li>
-          </ul>
-        </div>
-        <div className="p-6 bg-white rounded-lg border border-slate-200">
-          <h4 className="font-bold text-blue-600 mb-3">Instances délibérantes</h4>
-          <ul className="space-y-4 text-slate-600">
-            <li>Assemblée Générale annuelle des membres</li>
-            <li>Comité Technique mensuel</li>
-            <li>Commission de Conformité trimestrielle</li>
-          </ul>
-        </div>
+      <div className="grid md:grid-cols-3 gap-5">
+        {[
+          ['8', 'Administrateurs'],
+          ['1/4', 'Renouvellement tous les deux ans'],
+          ['3', 'Instances de pilotage'],
+        ].map(([value, label]) => (
+          <div key={label} className="rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-sm">
+            <p className="text-4xl font-black text-blue-700">{value}</p>
+            <p className="mt-2 text-sm font-bold text-slate-600">{label}</p>
+          </div>
+        ))}
       </div>
+
+      <div className="grid lg:grid-cols-2 gap-6">
+        <article className="rounded-[2rem] border border-slate-200 bg-white p-8 md:p-10">
+          <Scale className="h-9 w-9 text-blue-700" />
+          <h4 className="mt-5 text-2xl font-black text-slate-950">Conseil d’Administration</h4>
+          <p className="mt-4 leading-7 text-slate-600">
+            Huit administrateurs sont renouvelés par quart tous les deux ans. Le Conseil élit un Président,
+            deux Vice-Présidents et un Trésorier.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-2">
+            {['Président', '2 Vice-Présidents', 'Trésorier'].map((item) => (
+              <span key={item} className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-black text-blue-700">{item}</span>
+            ))}
+          </div>
+        </article>
+        <article className="rounded-[2rem] bg-slate-950 p-8 md:p-10 text-white">
+          <Users2 className="h-9 w-9 text-blue-300" />
+          <h4 className="mt-5 text-2xl font-black">Direction exécutive</h4>
+          <p className="mt-4 leading-7 text-slate-300">
+            Le Directeur général coordonne l’action sur tout le territoire, prépare les informations à diffuser,
+            met en œuvre les décisions approuvées et conduit le programme d’activités.
+          </p>
+        </article>
+      </div>
+
+      <article className="rounded-[2rem] border border-slate-200 bg-slate-50 p-8 md:p-10">
+        <h4 className="text-2xl font-black text-slate-950">Commissions opérationnelles</h4>
+        <p className="mt-4 leading-7 text-slate-600">
+          Elles constituent le bras technique de l’association : élaboration documentaire, diffusion
+          d’information, création des labels de qualité, participation aux manifestations régionales
+          et locales.
+        </p>
+        <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {['Normes & documents', 'Information', 'Labels qualité', 'Rencontres locales'].map((item) => (
+            <div key={item} className="rounded-2xl bg-white p-4 border border-slate-200 text-sm font-black text-slate-800">
+              {item}
+            </div>
+          ))}
+        </div>
+      </article>
+    </div>
+  );
+};
+
+const SectionActivitiesPremium = () => {
+  const activities = [
+    {
+      title: 'Diffusion d’informations',
+      description:
+        'Documents techniques adaptés aux concepteurs, prescripteurs, installateurs et utilisateurs, ainsi que campagnes de vulgarisation des normes NS 01-001 et NF C 15-100.',
+      icon: BookOpen,
+    },
+    {
+      title: 'Assistance technique',
+      description:
+        'Accompagnement des professionnels et particuliers sur la conception, le choix des équipements et les bonnes pratiques d’installation.',
+      icon: Target,
+    },
+    {
+      title: 'Réglementation & normalisation',
+      description:
+        'Contribution aux travaux de normalisation et à l’élaboration des textes réglementaires garantissant la conformité et la sécurité.',
+      icon: Scale,
+    },
+    {
+      title: 'Formation & sensibilisation',
+      description:
+        'Sessions pour artisans-électriciens et professionnels, avec 33 localités couvertes et plus de 10 000 formations depuis 2005.',
+      icon: Users2,
+    },
+    {
+      title: 'Contrôle & diagnostic',
+      description:
+        'Inspection des installations pour identifier les non-conformités : coupure générale, différentiel, terre, surtensions et locaux humides.',
+      icon: ShieldCheck,
+    },
+    {
+      title: 'Audit énergétique',
+      description:
+        'Optimisation de la consommation, réduction des pertes et amélioration de la performance selon les principes NF EN 16 247.',
+      icon: Lightbulb,
+    },
+  ];
+
+  return (
+    <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700 max-w-6xl mx-auto">
+      <div className="text-center max-w-4xl mx-auto">
+        <p className="text-xs font-black uppercase tracking-[0.22em] text-blue-700">Nos activités</p>
+        <h3 className="mt-4 text-4xl md:text-5xl font-black tracking-tight text-slate-950">
+          Six axes d’action au service de la sécurité
+        </h3>
+        <p className="mt-6 text-lg leading-8 text-slate-600">
+          Toutes les activités sont menées à titre bénévole et présentent un indiscutable caractère
+          d’intérêt général pour assurer sécurité et confort aux usagers.
+        </p>
+      </div>
+
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {activities.map((activity, index) => {
+          const Icon = activity.icon;
+          return (
+            <article key={activity.title} className="rounded-[2rem] border border-slate-200 bg-white p-7 shadow-sm">
+              <div className="flex items-start justify-between">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-700">
+                  <Icon className="h-6 w-6" />
+                </div>
+                <span className="text-sm font-black text-slate-300">0{index + 1}</span>
+              </div>
+              <h4 className="mt-5 text-xl font-black text-slate-950">{activity.title}</h4>
+              <p className="mt-4 leading-7 text-slate-600">{activity.description}</p>
+            </article>
+          );
+        })}
+      </div>
+
+      <article className="rounded-[2.5rem] bg-slate-950 p-8 md:p-10 text-white">
+        <div className="grid md:grid-cols-3 gap-6">
+          {[
+            ['Sécurité', 'Réduire les risques d’électrocution et d’incendie.'],
+            ['Conformité', 'Appliquer les normes sénégalaises et internationales.'],
+            ['Confort', 'Garantir une utilisation sûre, fiable et économique.'],
+          ].map(([title, description]) => (
+            <div key={title}>
+              <CheckCircle2 className="h-7 w-7 text-blue-300" />
+              <h4 className="mt-4 text-lg font-black">{title}</h4>
+              <p className="mt-2 text-sm leading-6 text-slate-300">{description}</p>
+            </div>
+          ))}
+        </div>
+      </article>
     </div>
   );
 };
@@ -471,72 +675,214 @@ const SectionActivities = () => {
 
 const SectionInformation = () => {
   return (
-    <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700 max-w-4xl mx-auto">
-      <div className="text-center mb-12">
-        <h3 className="text-3xl font-black text-slate-900 tracking-tuppercase uppercase mb-4">
-          L'Information PROQUELEC
+    <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700 max-w-6xl mx-auto">
+      <div className="text-center max-w-4xl mx-auto">
+        <p className="text-xs font-black uppercase tracking-[0.22em] text-blue-700">Information & documentation</p>
+        <h3 className="mt-4 text-4xl md:text-5xl font-black tracking-tight text-slate-950">
+          Des ressources adaptées à chaque public
         </h3>
-        <p className="text-lg text-slate-500 max-w-2xl mx-auto">
-          Retrouvez ici les informations légales, les coordonnées et les ressources utiles pour tout savoir sur PROQUELEC.
+        <p className="mt-6 text-lg leading-8 text-slate-600">
+          PROQUELEC publie une collection documentaire structurée selon le niveau de technicité :
+          grand public, professionnels, syndics, gérants d’immeubles, enseignants et élèves.
         </p>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-6">
-        <div className="p-6 bg-white rounded-lg border border-slate-200">
-          <h4 className="font-bold text-blue-600 mb-3">Contact</h4>
-          <p className="text-slate-600 leading-relaxed">
-            Adresse : Secrétariat PROQUELEC, BP 1234, Dakar, Senegal<br/>
-            Email : info@proquelec.sn<br/>
-            Téléphone : +221 33 869 82 44
-          </p>
-        </div>
-        <div className="p-6 bg-white rounded-lg border border-slate-200">
-          <h4 className="font-bold text-blue-600 mb-3">Ressources Téléchargeables</h4>
-          <ul className="space-y-4 text-slate-600">
-            <li>Guide d'installation électrique (PDF)</li>
-            <li>Mode d'emploi des disjoncteurs (PDF)</li>
-            <li>FAQ sur la NS 01-001 (DOCX)</li>
-          </ul>
-        </div>
+      <div className="grid md:grid-cols-3 gap-5">
+        {[
+          ['Professionnels', 'Mémentos et guides techniques sur la NS 01-001, la protection, les calculs et les caractéristiques générales des installations.', BookOpen],
+          ['Syndics & gérants', 'Feuillets techniques sur la terre, la mise à la terre, les locaux humides, le triphasé et les canalisation enterrées.', Building2],
+          ['Grand public & éducation', 'Fiches, brochures et dépliants pour comprendre les principes de sécurité électrique dès la formation initiale.', Users2],
+        ].map(([title, description, Icon]) => (
+          <article key={String(title)} className="rounded-[2rem] border border-slate-200 bg-white p-7 shadow-sm">
+            <Icon className="h-8 w-8 text-blue-700" />
+            <h4 className="mt-5 text-xl font-black text-slate-950">{String(title)}</h4>
+            <p className="mt-4 leading-7 text-slate-600">{String(description)}</p>
+          </article>
+        ))}
       </div>
+
+      <div className="grid lg:grid-cols-2 gap-6">
+        <article className="rounded-[2.5rem] bg-slate-950 p-8 md:p-10 text-white">
+          <h4 className="text-2xl font-black">Coordonnées officielles</h4>
+          <div className="mt-6 space-y-4 text-slate-300">
+            <p>Immeuble Coumba Castel, 4e étage — 12, rue Saint-Michel — BP 32037 Dakar</p>
+            <p>Téléphone : +221 33 848 68 55</p>
+            <p>E-mail : proquelec@proquelec.sn</p>
+            <p>Site : www.proquelec.sn</p>
+          </div>
+        </article>
+        <article className="rounded-[2.5rem] border border-slate-200 bg-white p-8 md:p-10">
+          <h4 className="text-2xl font-black text-slate-950">Documents phares</h4>
+          <div className="mt-6 grid gap-3">
+            {[
+              'Information sur PROQUELEC',
+              'L’électricité chez vous',
+              'Votre installation vieillit : êtes-vous en sécurité ?',
+              'Faites bon ménage avec l’électricité',
+            ].map((item) => (
+              <div key={item} className="flex items-center gap-3 rounded-xl bg-slate-50 p-4 text-sm font-bold text-slate-700">
+                <FileText className="h-5 w-5 shrink-0 text-blue-700" />
+                {item}
+              </div>
+            ))}
+          </div>
+        </article>
+      </div>
+    </div>
+  );
+};
+
+const DelegationCoverageMap = () => {
+  return (
+    <div className="overflow-hidden rounded-[2.5rem] border border-slate-200 bg-white shadow-[0_24px_70px_-35px_rgba(15,23,42,.45)]">
+      <MapContainer
+        center={[14.5, -14.45]}
+        zoom={6}
+        minZoom={5}
+        maxZoom={8}
+        scrollWheelZoom={false}
+        className="h-[420px] md:h-[520px] w-full"
+      >
+        <TileLayer
+          attribution="&copy; OpenStreetMap"
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        />
+        {delegationCoverage.map((delegation) => (
+          <Marker
+            key={delegation.id}
+            position={delegation.coordinates}
+            icon={delegationIcon(delegation.color)}
+          >
+            <Popup>
+              <div className="min-w-[220px]">
+                <p className="text-xs font-black uppercase tracking-widest" style={{ color: delegation.color }}>
+                  {delegation.shortName}
+                </p>
+                <p className="mt-1 font-black text-slate-950">{delegation.name}</p>
+                <p className="mt-2 text-sm leading-5 text-slate-600">{delegation.description}</p>
+              </div>
+            </Popup>
+          </Marker>
+        ))}
+      </MapContainer>
     </div>
   );
 };
 
 const SectionFormation = () => {
   return (
-    <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700 max-w-4xl mx-auto">
-      <div className="text-center mb-12">
-        <h3 className="text-3xl font-black text-slate-900 tracking-tighter uppercase">
-          La Formation
+    <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700 max-w-6xl mx-auto">
+      <div className="text-center max-w-4xl mx-auto">
+        <p className="text-xs font-black uppercase tracking-[0.22em] text-blue-700">Formation professionnelle</p>
+        <h3 className="mt-4 text-4xl md:text-5xl font-black tracking-tight text-slate-950">
+          Former pour sécuriser les installations
         </h3>
-        <p className="text-lg text-slate-500 max-w-2xl mx-auto">
-          PROQUELEC organise régulièrement des sessions de formation continues pour les professionnels de l'électricité. Ces sessions visent à maintenir à niveau les compétences techniques et à faire connaître les nouvelles exigences réglementaires.
+        <p className="mt-6 text-lg leading-8 text-slate-600">
+          Depuis 2005, PROQUELEC mène un programme national gratuit pour les artisans-électriciens,
+          complété par des sessions spécialisées pour les professionnels en activité.
         </p>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-6">
-        <div className="p-6 bg-white rounded-lg border border-slate-200">
-          <h4 className="font-bold text-blue-600 mb-3">Calendrier 2024</h4>
-          <ul className="space-y-4 text-slate-600">
-            <li>Session 1 : Mars 2024 - Calculs électriques et NS 01-001</li>
-            <li>Session 2 : Juin 2024 - Mise en conformité des installations</li>
-            <li>Session 3 : Septembre 2024 - Audit et diagnostic</li>
-            <li>Session 4 : Décembre 2024 - Mise en service Senelec</li>
-          </ul>
-        </div>
-        <div className="p-6 bg-white rounded-lg border border-slate-200">
-          <h4 className="font-bold text-blue-600 mb-3">Modalités</h4>
-          <p className="text-slate-600 leading-relaxed">
-            Les sessions de formation durent 2 jours (16 heures). L'inscription est ouverte aux artisans électriciens, entrepreneurs et inspecteurs techniques. Un certificat de participation est remis en fin de formation.
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {[
+          ['2005', 'Lancement'],
+          ['33', 'Localités couvertes'],
+          ['8 972', 'Participants recensés'],
+          ['10 000+', 'Formations cumulées'],
+        ].map(([value, label]) => (
+          <div key={label} className="rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-sm">
+            <p className="text-3xl md:text-4xl font-black text-blue-700">{value}</p>
+            <p className="mt-2 text-xs md:text-sm font-bold text-slate-600">{label}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="rounded-[2.5rem] bg-slate-950 p-6 md:p-10 text-white">
+        <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="text-xs font-black uppercase tracking-[0.22em] text-blue-300">
+              Couverture nationale
+            </p>
+            <h4 className="mt-3 text-3xl md:text-4xl font-black">
+              Intervention dans les quatre délégations
+            </h4>
+          </div>
+          <p className="max-w-xl text-sm leading-6 text-slate-300">
+            Une couverture territoriale organisée autour de la DRCO, la DRCE, la DRN et la DRS,
+            pour accompagner les artisans et les professionnels partout au Sénégal.
           </p>
         </div>
+        <DelegationCoverageMap />
+        <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {delegationCoverage.map((delegation) => (
+            <div key={delegation.id} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3">
+              <span className="h-3 w-3 rounded-full" style={{ backgroundColor: delegation.color }} />
+              <div>
+                <p className="text-xs font-black text-white">{delegation.shortName}</p>
+                <p className="text-[11px] text-slate-400">{delegation.name}</p>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
+
+      <div className="grid lg:grid-cols-2 gap-6">
+        <article className="rounded-[2rem] border border-slate-200 bg-white p-8 md:p-10">
+          <GraduationCap className="h-9 w-9 text-blue-700" />
+          <h4 className="mt-5 text-2xl font-black text-slate-950">Programme gratuit des artisans</h4>
+          <p className="mt-4 leading-7 text-slate-600">
+            Le programme vise à permettre la réalisation d’installations conformes aux normes en vigueur,
+            avec des documents techniques et des attestations de participation remis à l’issue des sessions.
+          </p>
+          <div className="mt-6 grid gap-3">
+            {[
+              'Sécurité & réglementation',
+              'Compétences techniques de base',
+              'Protection & maintenance',
+              'Innovations & nouvelles technologies',
+            ].map((item) => (
+              <div key={item} className="flex items-center gap-3 rounded-xl bg-slate-50 p-3 text-sm font-bold text-slate-700">
+                <Check className="h-4 w-4 text-emerald-600" />
+                {item}
+              </div>
+            ))}
+          </div>
+        </article>
+
+        <article className="rounded-[2rem] bg-slate-950 p-8 md:p-10 text-white">
+          <Briefcase className="h-9 w-9 text-blue-300" />
+          <h4 className="mt-5 text-2xl font-black">Professionnels en activité</h4>
+          <p className="mt-4 leading-7 text-slate-300">
+            Sessions spécialisées sur les nouvelles dispositions de branchement SENELEC, la préparation à
+            l’habilitation électrique NF C 18-510 et les besoins spécifiques du secteur.
+          </p>
+          <p className="mt-4 text-sm leading-6 text-blue-200">
+            Agrément ONFP obtenu en 2014 : n° 2119.14/ONFP/DG/DEC/2014.
+          </p>
+        </article>
+      </div>
+
+      <article className="rounded-[2.5rem] border border-slate-200 bg-white p-8 md:p-10">
+        <h4 className="text-2xl font-black text-slate-950">Modules d’habilitation électrique</h4>
+        <div className="mt-6 grid md:grid-cols-3 gap-5">
+          {[
+            ['Module 1', 'Travaux d’ordre non électrique et intervention simple en BT : B0, H0, H0V, BF-HF, BS.'],
+            ['Module 2', 'Travaux d’ordre électrique et intervention en BT : B1, B2, B1V, B2V, BR, BC.'],
+            ['Module 3', 'Travaux et consignation en Haute Tension : H1, H2, H1V, H2V, HC + Module HTA.'],
+          ].map(([title, description]) => (
+            <div key={title} className="rounded-2xl bg-slate-50 p-5">
+              <p className="text-xs font-black uppercase tracking-widest text-blue-700">{title}</p>
+              <p className="mt-3 text-sm leading-6 text-slate-600">{description}</p>
+            </div>
+          ))}
+        </div>
+      </article>
     </div>
   );
 };
 
 const SectionInternational = () => <InternationalPartnersContent />;
+const SectionUsefulTools = () => <UsefulToolsSection />;
 
 // --- Main Page ---
 
@@ -593,9 +939,10 @@ export default function AboutPage() {
       case 'presentation': return <SectionPresentation />;
       case 'association': return <SectionAssociation />;
       case 'governance': return <SectionGovernance />;
-      case 'activities': return <SectionActivities />;
+      case 'activities': return <SectionActivitiesPremium />;
       case 'information': return <SectionInformation />;
       case 'formation': return <SectionFormation />;
+      case 'outils': return <SectionUsefulTools />;
       case 'international': return <SectionInternational />;
       default: return <SectionPresentation />;
     }
@@ -672,6 +1019,7 @@ function useSectionIcon(id: AboutSection) {
     activities: Zap,
     information: BookOpen,
     formation: Users2,
+    outils: Settings,
     international: Globe
   };
   return icons[id];
