@@ -10,6 +10,7 @@ import {
   FileText,
   GraduationCap,
   MapPin,
+  Printer,
   Search,
   ShieldCheck,
   Sparkles,
@@ -99,6 +100,58 @@ const timeline = [
   { year: '2024', title: 'Plus de 10 000 formations', description: 'Programme cumulé sur plus de 33 localités.' },
 ] as const;
 
+function downloadTextResult(text: string, fileName: string) {
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = fileName;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+}
+
+function ResultActions({
+  resultText,
+  fileName,
+  link,
+  linkLabel,
+}: {
+  resultText: string;
+  fileName: string;
+  link?: string;
+  linkLabel?: string;
+}) {
+  return (
+    <div className="mt-6 flex flex-wrap gap-3 print:hidden">
+      <button
+        type="button"
+        onClick={() => window.print()}
+        className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:border-blue-400 hover:text-blue-700"
+      >
+        <Printer className="h-4 w-4" /> Imprimer
+      </button>
+      <button
+        type="button"
+        onClick={() => downloadTextResult(resultText, fileName)}
+        className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:border-blue-400 hover:text-blue-700"
+      >
+        <Download className="h-4 w-4" /> Télécharger
+      </button>
+      {link && (
+        <Link
+          to={link}
+          className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-black text-white hover:bg-blue-800"
+        >
+          {linkLabel || 'Voir la page'}
+          <ArrowRight className="h-4 w-4" />
+        </Link>
+      )}
+    </div>
+  );
+}
+
 function AssistantTool() {
   const [profile, setProfile] = useState('ménage');
   const [need, setNeed] = useState('sécurité');
@@ -107,8 +160,8 @@ function AssistantTool() {
     if (need === 'formation') {
       return {
         text: 'Consultez la rubrique Formation puis utilisez le filtre par délégation.',
-        label: 'Voir les formations',
-        target: '/formations',
+        label: 'Voir la rubrique Formation',
+        target: '/about#formation',
       };
     }
     if (need === 'document') {
@@ -180,13 +233,12 @@ function AssistantTool() {
         <Sparkles className="h-8 w-8 text-blue-300" />
         <p className="mt-5 text-xs font-black uppercase tracking-widest text-blue-300">Recommandation</p>
         <p className="mt-3 text-lg font-black leading-8">{recommendation.text}</p>
-        <Link
-          to={recommendation.target}
-          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-black text-slate-950 transition hover:bg-blue-50"
-        >
-          {recommendation.label}
-          <ArrowRight className="h-4 w-4" />
-        </Link>
+        <ResultActions
+          resultText={`Profil : ${profile}\nBesoin : ${need}\n\n${recommendation.text}`}
+          fileName="orientation-proquelec.txt"
+          link={recommendation.target}
+          linkLabel={recommendation.label}
+        />
       </div>
     </div>
   );
@@ -196,6 +248,21 @@ function DiagnosticTool() {
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const checkedCount = Object.values(checked).filter(Boolean).length;
   const score = Math.round((checkedCount / diagnosticPoints.length) * 100);
+  const checkedPoints = diagnosticPoints.filter((point) => checked[point]);
+  const missingPoints = diagnosticPoints.filter((point) => !checked[point]);
+  const diagnosticResult = [
+    'Pré-diagnostic PROQUELEC',
+    `Score : ${score}%`,
+    `Points vérifiés : ${checkedCount}/20`,
+    '',
+    'Points présents :',
+    ...checkedPoints.map((point) => `- ${point}`),
+    '',
+    'Points à vérifier :',
+    ...missingPoints.map((point) => `- ${point}`),
+    '',
+    'Ce pré-diagnostic ne remplace pas une inspection professionnelle.',
+  ].join('\n');
 
   return (
     <div>
@@ -231,6 +298,12 @@ function DiagnosticTool() {
           Plusieurs points restent à vérifier. Demandez un contrôle professionnel avant toute mise en service.
         </div>
       )}
+      <ResultActions
+        resultText={diagnosticResult}
+        fileName="pre-diagnostic-proquelec.txt"
+        link={score < 80 ? '/contact' : '/documents'}
+        linkLabel={score < 80 ? 'Demander un contrôle' : 'Voir les documents'}
+      />
     </div>
   );
 }
@@ -243,6 +316,15 @@ function LibraryTool() {
     const text = `${document.title} ${document.description} ${document.norm}`.toLowerCase();
     return matchesCategory && text.includes(query.toLowerCase());
   }), [category, query]);
+  const libraryResult = [
+    `Bibliothèque PROQUELEC — ${filtered.length} résultat(s)`,
+    `Filtre : ${category}`,
+    query ? `Recherche : ${query}` : '',
+    '',
+    ...filtered.map((document) =>
+      `${document.title}\n${document.category} · ${document.level} · ${document.norm}\n${document.description}`,
+    ),
+  ].filter(Boolean).join('\n\n');
 
   return (
     <div>
@@ -268,29 +350,49 @@ function LibraryTool() {
           </article>
         ))}
       </div>
+      <ResultActions
+        resultText={libraryResult}
+        fileName="bibliotheque-proquelec.txt"
+        link="/documents"
+        linkLabel="Voir les documents"
+      />
     </div>
   );
 }
 
 function ComparisonTool() {
+  const comparisonResult = [
+    'Comparatif NS 01-001 / NF C 15-100',
+    '',
+    ...comparisonRows.map((row) => `${row[0]}:\nNS 01-001 — ${row[1]}\nNF C 15-100 — ${row[2]}`),
+  ].join('\n\n');
+
   return (
-    <div className="overflow-x-auto rounded-2xl border border-slate-200">
-      <table className="w-full min-w-[720px] text-left">
-        <thead className="bg-slate-950 text-white">
-          <tr>
-            <th className="p-4 text-xs uppercase tracking-widest">Critère</th>
-            <th className="p-4 text-xs uppercase tracking-widest">NS 01-001</th>
-            <th className="p-4 text-xs uppercase tracking-widest">NF C 15-100</th>
-          </tr>
-        </thead>
-        <tbody>
-          {comparisonRows.map((row) => (
-            <tr key={row[0]} className="border-t border-slate-200">
-              {row.map((cell) => <td key={cell} className="p-4 text-sm text-slate-700">{cell}</td>)}
+    <div>
+      <div className="overflow-x-auto rounded-2xl border border-slate-200">
+        <table className="w-full min-w-[720px] text-left">
+          <thead className="bg-slate-950 text-white">
+            <tr>
+              <th className="p-4 text-xs uppercase tracking-widest">Critère</th>
+              <th className="p-4 text-xs uppercase tracking-widest">NS 01-001</th>
+              <th className="p-4 text-xs uppercase tracking-widest">NF C 15-100</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {comparisonRows.map((row) => (
+              <tr key={row[0]} className="border-t border-slate-200">
+                {row.map((cell) => <td key={cell} className="p-4 text-sm text-slate-700">{cell}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ResultActions
+        resultText={comparisonResult}
+        fileName="comparatif-ns01-nfc15.txt"
+        link="/documents"
+        linkLabel="Voir les normes"
+      />
     </div>
   );
 }
@@ -302,6 +404,15 @@ function FormationFinder() {
     (delegation === 'Toutes' || item.delegation === delegation)
     && (module === 'Tous' || item.module === module),
   );
+  const formationResult = [
+    `Résultats de formation — ${results.length}`,
+    `Délégation : ${delegation}`,
+    `Module : ${module}`,
+    '',
+    ...results.map((item) =>
+      `${item.delegation} — ${item.module}\nNiveau : ${item.level}\nLieu : ${item.place}`,
+    ),
+  ].join('\n\n');
 
   return (
     <div>
@@ -325,6 +436,12 @@ function FormationFinder() {
           </article>
         ))}
       </div>
+      <ResultActions
+        resultText={formationResult}
+        fileName="resultats-formations-proquelec.txt"
+        link="/about#formation"
+        linkLabel="Voir la rubrique Formation"
+      />
     </div>
   );
 }
@@ -341,29 +458,46 @@ function OfflineTool() {
     }));
     setReady(true);
   };
+  const offlineResult = [
+    'Dossier terrain PROQUELEC',
+    'En cas de danger, coupez l’alimentation et contactez les secours.',
+    'Contact : +221 33 848 68 55',
+    'E-mail : proquelec@proquelec.sn',
+    '',
+    'Checklist 20 points :',
+    ...diagnosticPoints.map((point) => `- ${point}`),
+  ].join('\n');
 
   return (
-    <div className="grid md:grid-cols-2 gap-5">
-      <article className="rounded-3xl bg-slate-950 p-7 text-white">
-        <WifiOff className="h-8 w-8 text-blue-300" />
-        <h4 className="mt-5 text-xl font-black">Dossier terrain hors ligne</h4>
-        <p className="mt-3 leading-7 text-slate-300">
-          Enregistrez les coordonnées, la checklist essentielle et les consignes de sécurité sur cet appareil.
-        </p>
-        <button type="button" onClick={activate} className="mt-6 rounded-xl bg-blue-600 px-5 py-3 text-sm font-black text-white hover:bg-blue-500">
-          {ready ? 'Dossier terrain prêt' : 'Activer le mode terrain'}
-        </button>
-      </article>
-      <article className="rounded-3xl border border-slate-200 bg-white p-7">
-        <CheckCircle2 className="h-8 w-8 text-emerald-600" />
-        <h4 className="mt-5 text-xl font-black text-slate-950">Contenu enregistré</h4>
-        <ul className="mt-4 space-y-3 text-sm text-slate-600">
-          <li>Checklist de sécurité 20 points</li>
-          <li>Coordonnées PROQUELEC</li>
-          <li>Consignes d’urgence</li>
-          <li>Référence des délégations</li>
-        </ul>
-      </article>
+    <div>
+      <div className="grid md:grid-cols-2 gap-5">
+        <article className="rounded-3xl bg-slate-950 p-7 text-white">
+          <WifiOff className="h-8 w-8 text-blue-300" />
+          <h4 className="mt-5 text-xl font-black">Dossier terrain hors ligne</h4>
+          <p className="mt-3 leading-7 text-slate-300">
+            Enregistrez les coordonnées, la checklist essentielle et les consignes de sécurité sur cet appareil.
+          </p>
+          <button type="button" onClick={activate} className="mt-6 rounded-xl bg-blue-600 px-5 py-3 text-sm font-black text-white hover:bg-blue-500">
+            {ready ? 'Dossier terrain prêt' : 'Activer le mode terrain'}
+          </button>
+        </article>
+        <article className="rounded-3xl border border-slate-200 bg-white p-7">
+          <CheckCircle2 className="h-8 w-8 text-emerald-600" />
+          <h4 className="mt-5 text-xl font-black text-slate-950">Contenu enregistré</h4>
+          <ul className="mt-4 space-y-3 text-sm text-slate-600">
+            <li>Checklist de sécurité 20 points</li>
+            <li>Coordonnées PROQUELEC</li>
+            <li>Consignes d’urgence</li>
+            <li>Référence des délégations</li>
+          </ul>
+        </article>
+      </div>
+      <ResultActions
+        resultText={offlineResult}
+        fileName="dossier-terrain-proquelec.txt"
+        link="/contact"
+        linkLabel="Contacter PROQUELEC"
+      />
     </div>
   );
 }
@@ -371,6 +505,17 @@ function OfflineTool() {
 function ProfileSheetTool() {
   const [profile, setProfile] = useState('Ménage');
   const [name, setName] = useState('');
+  const sheetResult = [
+    'PROQUELEC — Fiche personnalisée',
+    `Profil : ${profile}`,
+    name ? `Nom / Organisation : ${name}` : '',
+    'Contact : proquelec@proquelec.sn — +221 33 848 68 55',
+    '',
+    'Conseils essentiels :',
+    '- Vérifiez la mise à la terre et les protections.',
+    '- Évitez les raccordements provisoires.',
+    '- Demandez un contrôle professionnel en cas de doute.',
+  ].filter(Boolean).join('\n');
 
   return (
     <div>
@@ -392,35 +537,44 @@ function ProfileSheetTool() {
           Cette fiche reprend les conseils essentiels, les coordonnées PROQUELEC et les ressources adaptées à votre profil.
         </p>
       </div>
-      <button type="button" onClick={() => window.print()} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-black text-white hover:bg-blue-800">
-        <Download className="h-4 w-4" /> Imprimer / enregistrer en PDF
-      </button>
-      <div className="print-sheet hidden print:block">
-        <h1>PROQUELEC — Fiche personnalisée</h1>
-        <p>Profil : {profile}</p>
-        {name && <p>Nom / Organisation : {name}</p>}
-        <p>Contact : proquelec@proquelec.sn — +221 33 848 68 55</p>
-      </div>
-      <style>{`@media print { body * { visibility: hidden !important; } .print-sheet, .print-sheet * { visibility: visible !important; } .print-sheet { display:block !important; position:absolute; inset:0; padding:40px; background:white; color:#0f172a; } }`}</style>
+      <ResultActions
+        resultText={sheetResult}
+        fileName="fiche-proquelec.txt"
+        link="/documents"
+        linkLabel="Voir les documents"
+      />
     </div>
   );
 }
 
 function TimelineTool() {
+  const timelineResult = [
+    'Historique PROQUELEC',
+    ...timeline.map((item) => `${item.year} — ${item.title}\n${item.description}`),
+  ].join('\n\n');
+
   return (
-    <div className="relative space-y-5 before:absolute before:left-5 before:top-3 before:h-[calc(100%-24px)] before:w-px before:bg-blue-200">
-      {timeline.map((item) => (
-        <article key={item.year} className="relative flex gap-5">
-          <div className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-700 text-xs font-black text-white">
-            {item.year.slice(-2)}
-          </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 flex-1">
-            <p className="text-xs font-black text-blue-700">{item.year}</p>
-            <h4 className="mt-2 font-black text-slate-950">{item.title}</h4>
-            <p className="mt-2 text-sm leading-6 text-slate-600">{item.description}</p>
-          </div>
-        </article>
-      ))}
+    <div>
+      <div className="relative space-y-5 before:absolute before:left-5 before:top-3 before:h-[calc(100%-24px)] before:w-px before:bg-blue-200">
+        {timeline.map((item) => (
+          <article key={item.year} className="relative flex gap-5">
+            <div className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-700 text-xs font-black text-white">
+              {item.year.slice(-2)}
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 flex-1">
+              <p className="text-xs font-black text-blue-700">{item.year}</p>
+              <h4 className="mt-2 font-black text-slate-950">{item.title}</h4>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{item.description}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+      <ResultActions
+        resultText={timelineResult}
+        fileName="historique-proquelec.txt"
+        link="/about#presentation"
+        linkLabel="Voir la présentation"
+      />
     </div>
   );
 }
@@ -472,8 +626,9 @@ export function UsefulToolsSection() {
       </div>
 
       <div className="rounded-[2.5rem] border border-slate-200 bg-slate-50 p-6 md:p-10">
-        {renderTool()}
+        <div className="print-result">{renderTool()}</div>
       </div>
+      <style>{`@media print { body * { visibility: hidden !important; } .print-result, .print-result * { visibility: visible !important; } .print-result { display:block !important; position:absolute; inset:0; padding:40px; background:white; color:#0f172a; } }`}</style>
     </section>
   );
 }

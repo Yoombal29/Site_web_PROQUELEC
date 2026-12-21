@@ -266,19 +266,31 @@ export const Header = ({ solid = false }: HeaderProps) => {
       .sort((a, b) => (a.menu_order || 0) - (b.menu_order || 0)) || [];
 
   // Navigation links - Prioritize DB if exists, otherwise fallback to defaults
+  const hasUsefulToolsLink = dbMainMenuItems.some(
+    (item) =>
+      item.url === '/about#outils'
+      || item.title.trim().toLowerCase() === 'outils utiles',
+  );
+  const dbMainNavLinks = dbMainMenuItems
+    .filter((item) => !item.parent_id)
+    .map((item) => ({
+      id: item.id,
+      label: item.title,
+      path: item.url,
+      icon: Home,
+      submenu: dbMainMenuItems
+        .filter((sub) => sub.parent_id === item.id)
+        .map((sub) => ({ id: sub.id, label: sub.title, path: sub.url })),
+    }));
   const mainNavLinks =
     dbMainMenuItems.length > 0
-      ? dbMainMenuItems
-          .filter((item) => !item.parent_id) // Only top level for main nav
-          .map((item) => ({
-            id: item.id,
-            label: item.title,
-            path: item.url,
-            icon: Home, // Default icon, could be dynamic
-            submenu: dbMainMenuItems
-              .filter((sub) => sub.parent_id === item.id)
-              .map((sub) => ({ id: sub.id, label: sub.title, path: sub.url })),
-          }))
+      ? [
+          ...dbMainNavLinks.slice(0, 2),
+          ...(hasUsefulToolsLink
+            ? []
+            : [{ label: 'Outils utiles', path: '/about#outils', icon: Wrench, submenu: [] }]),
+          ...dbMainNavLinks.slice(2),
+        ]
       : [
           { label: 'Accueil', path: '/', icon: Home },
           {
@@ -286,6 +298,56 @@ export const Header = ({ solid = false }: HeaderProps) => {
             path: '/about',
             icon: Info,
             submenu: [{ label: 'À propos de PROQUELEC', path: '/about' }],
+          },
+          {
+            label: 'Outils utiles',
+            path: '/about#outils',
+            icon: Wrench,
+          },
+          {
+            label: 'Utilité publique',
+            path: '/utilite-publique',
+            icon: Shield,
+          },
+          {
+            label: 'Nos Actions',
+            path: '/activities',
+            icon: Zap,
+          },
+          {
+            label: 'Formation & Certification',
+            path: '/about#formation',
+            icon: GraduationCap,
+            submenu: [
+              { label: 'Formation des artisans', path: '/about#formation' },
+              { label: 'Habilitation électrique', path: '/about#formation' },
+              { label: 'Certifications', path: '/certifications' },
+            ],
+          },
+          {
+            label: 'Normes & Ressources',
+            path: '/normes-ressources',
+            icon: BookOpen,
+          },
+          {
+            label: 'Projets & Réalisations',
+            path: '/projets-realisations',
+            icon: Briefcase,
+          },
+          {
+            label: 'Actualités & Événements',
+            path: '/actualites-evenements',
+            icon: FileText,
+          },
+          {
+            label: 'Partenaires',
+            path: '/partenaires',
+            icon: Globe,
+          },
+          {
+            label: 'Contact',
+            path: '/contact',
+            icon: Phone,
           },
         ];
 

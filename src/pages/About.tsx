@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSearchParams } from "react-router-dom";
 import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
@@ -895,6 +895,17 @@ export default function AboutPage() {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeSection, setActiveSection] = useState<AboutSection>('presentation');
+  const sectionNavRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const nav = sectionNavRef.current;
+    const activeButton = nav?.querySelector<HTMLElement>(`[data-section="${activeSection}"]`);
+    if (!nav || !activeButton) return;
+
+    const targetLeft =
+      activeButton.offsetLeft - (nav.clientWidth - activeButton.offsetWidth) / 2;
+    nav.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+  }, [activeSection]);
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -977,12 +988,16 @@ export default function AboutPage() {
         {/* Sticky Nav Sub-menu */}
         <div className="sticky top-[var(--effective-header-height,110px)] z-[40] mt-[-80px] flex justify-center px-4 w-full">
           <div className="bg-white border border-slate-200 shadow-2xl shadow-blue-900/10 rounded-full p-2 max-w-full overflow-hidden">
-            <div className="flex items-center gap-1 md:gap-2 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none'] px-1">
+            <div
+              ref={sectionNavRef}
+              className="flex items-center gap-1 md:gap-2 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none'] px-1"
+            >
               {sections.map((section) => {
                 const isActive = activeSection === section.id;
                 return (
                   <button
                     key={section.id}
+                    data-section={section.id}
                     onClick={() => handleSectionChange(section.id)}
                     className={cn(
                       "group flex items-center gap-2 px-6 py-3 rounded-full font-bold text-sm transition-all duration-300 whitespace-nowrap",
