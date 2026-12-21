@@ -23,6 +23,7 @@ import { useEcommerceStore } from '@/stores/ecommerce.store';
 // Lazy-loaded pages
 const DynamicPage = lazy(() => import('./pages/DynamicPage'));
 const AboutPage = lazy(() => import('./pages/About'));
+const PartnershipProposalPage = lazy(() => import('./pages/PartnershipProposalPage'));
 const HomePage = lazy(() => import('./pages/HomePage'));
 const BlogPost = lazy(() => import('./pages/BlogPost'));
 const Documents = lazy(() => import('./pages/Documents'));
@@ -179,6 +180,7 @@ const AppContent = () => {
         routes.push(
           { path: '/', element: <HomePage /> },
           { path: '/about', element: <AboutPage /> },
+          { path: '/partenariat-international', element: <PartnershipProposalPage /> },
           { path: '/utilite-publique', element: <DynamicPage /> },
           { path: '/formation-certification', element: <DynamicPage /> },
           { path: '/normes-ressources', element: <DynamicPage /> },
